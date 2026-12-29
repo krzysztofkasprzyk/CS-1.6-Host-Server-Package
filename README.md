@@ -1,9 +1,10 @@
-# CS 1.6 Friends Launcher
+# CS 1.6 Friends Launcher • 0.2.0-rc.1
 
-[Polska instrukcja](README_PL.md) · [Research](docs/Research.md) · [Test matrix](docs/Tests.md) · [Progress](PROGRESS.md)
+[Instrukcja po polsku](README_PL.md) · [Audyt](AUDIT.md) · [Zgodność](COMPATIBILITY.md) · [Naprawa](TROUBLESHOOTING.md) · [Testy](TEST_REPORT.md)
 
-Experimental Windows desktop launcher for a private Steam Counter-Strike 1.6 group. Each host can install Valve HLDS using SteamCMD. Clients launch App 10 via Steam. No client assets, accounts, matchmaking backend or remote admin credentials bundled.
+Private Steam CS 1.6 desktop launcher. Unsigned Windows test build. Start with Classic and two Steam accounts. Neither HLDS gameplay nor the installer has been exercised on Windows yet.
 
-**0.1.0 is a test build.** Mono smoke tests cannot establish Windows compatibility or successful Steam authentication. Run the two-player acceptance test before distribution.
+![Start pod Mono](docs/Start.png)
+![Efekty pod Mono](docs/Muzyka-i-efekty.png)
 
-Build on Windows with .NET Framework 4.8, NSIS 3, Python 3.12 and ReportLab 4.4.9. Run `./scripts/build.ps1` then `python scripts/package.py` from the repository root. See CONTRIBUTING.md and SECURITY.md. MIT.
+Build with scripts/build.ps1 then python scripts/package.py. See CONTRIBUTING.md and SECURITY.md. MIT launcher, GPL-3.0-or-later Pawn plugin. The optional third-party server components are downloaded from upstream at runtime.

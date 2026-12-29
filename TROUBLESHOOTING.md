@@ -1,0 +1,17 @@
+# Co zrobić, gdy gra nie startuje
+
+| Objaw | Rozwiązanie |
+|---|---|
+| Brak Steam, validation rejected, invalid protocol lub version mismatch | Zaloguj się na konto z grą, wyjdź z wersji beta, zaktualizuj Steam i grę. Host wybiera Stan i naprawa → Host → Weryfikuj przez Valve. |
+| Connection timed out, failed after 4 retries, server not responding | Host sprawdza mapę i ping na Start. Gracz wkleja aktualne zaproszenie i wybiera Test połączenia. Wynik UDP potwierdza tylko tę trasę w chwili testu. |
+| LAN servers restricted | Uruchom serwer z launchera z sv_lan 0. Upewnij się, że nie działa drugi serwer. |
+| Nieprawidłowe hasło, serwer pełny | Poproś o nowe zaproszenie po restarcie. Przy 10 graczach poczekaj na zwolnienie miejsca. |
+| Port zajęty | Zatrzymaj poprzedni HLDS albo wybierz 27016 w Trybach gry, zapisz i wyślij nowe zaproszenie. |
+| NAT, CGNAT, hotspot, zmiana Wi-Fi, uśpienie | Sprawdź wspólną prywatną sieć Radmin VPN, wróć na ekran hosta i wybierz jej adres. Po zmianie adresu ponów zaproszenie. Zapora powinna dopuścić wyłącznie hlds.exe na jednym porcie UDP od znajomych. |
+| Missing map, map differs, missing models, sounds, resource download failed | Host sprawdza BSP i RES. Gracz włącza pobieranie plików serwera w grze. Zachowaj kopię konfliktującej mapy, użyj zgodnej wersji z zaufanego źródła. Nie nadpisuj zasobów Valve. |
+| Host_Error lub reliable channel overflow | Zatrzymaj serwer, w Pluginach wybierz Classic bez dodatków, uruchom de_dust2. Włączaj pojedyncze zmiany, skróć listę efektów. |
+| Brak dźwięku | WAV PCM 16 bit, maksymalnie 64 MB wejścia. Sprawdź Efekty AMXX, uruchom serwer ponownie i sprawdź wyciszenie /mute oraz pobieranie zasobów. |
+| Błąd SHA-256 | Nie używaj zmienionego pliku. Zaktualizuj launcher po sprawdzeniu wersji przez opiekuna projektu. |
+| Błąd zapisu | Sprawdź wolne miejsce, prawa użytkownika do %LOCALAPPDATA%\\Friends16 i czy HLDS jest zamknięty. Przywróć profile.json.bak przez Importuj. |
+
+Nie wyłączaj zapory ani antywirusa. Program nie zmienia reguł. Nie wysyłaj logów i folderów z hasłami.

@@ -33,6 +33,8 @@ Section
  StrCmp $0 "$INSTDIR" install
  IfFileExists "$INSTDIR\Friends.exe" collision
  IfFileExists "$INSTDIR\Friends-License.txt" collision
+ IfFileExists "$INSTDIR\Friends-Plugin.sma" collision
+ IfFileExists "$INSTDIR\Friends-GPL.txt" collision
  IfFileExists "$INSTDIR\Uninstall-Friends.exe" collision install
  collision:
  MessageBox MB_ICONSTOP|MB_OK "W tym folderze są pliki o tej samej nazwie. Wybierz pusty katalog." /SD IDOK
@@ -41,6 +43,8 @@ Section
  SetOutPath "$INSTDIR"
  File "../dist/Friends.exe"
  File /oname=Friends-License.txt "../LICENSE"
+ File /oname=Friends-Plugin.sma "../plugins/friends.sma"
+ File /oname=Friends-GPL.txt "../plugins/COPYING"
  WriteUninstaller "$INSTDIR\Uninstall-Friends.exe"
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
@@ -56,6 +60,8 @@ Section "Uninstall"
  Delete "$SMPROGRAMS\${APP}.lnk"
  Delete "$INSTDIR\Friends.exe"
  Delete "$INSTDIR\Friends-License.txt"
+ Delete "$INSTDIR\Friends-Plugin.sma"
+ Delete "$INSTDIR\Friends-GPL.txt"
  Delete "$INSTDIR\Uninstall-Friends.exe"
  DeleteRegKey HKCU "${KEY}"
  RMDir "$INSTDIR"

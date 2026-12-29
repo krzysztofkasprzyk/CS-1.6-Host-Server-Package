@@ -17,13 +17,17 @@ for name in ["Profiles", "Custom-Sounds", "Licenses", "CS16-Friends-Portable"]:
     (base / name).mkdir(parents=True)
 for name in ["LICENSE", "THIRD_PARTY_LICENSES.md"]:
     shutil.copy(name, base / "Licenses")
+for name in ["COPYING", "friends.sma"]:
+    shutil.copy(Path("plugins") / name, base / "Licenses")
+for name in ["COMPATIBILITY.md", "TROUBLESHOOTING.md", "TEST_REPORT.md"]:
+    shutil.copy(name, base)
 shutil.copy(dist / "CS16-Friends-Setup.exe", base)
 shutil.copy(dist / "Friends.exe", base / "CS16-Friends-Portable")
 for mode in ["Classic", "Competitive 5v5", "Casual"]:
     data = {"Version": 1, "Map": "de_dust2", "Mode": mode, "Port": 27015, "Slots": 10}
     (base / "Profiles" / (mode + ".json")).write_text(json.dumps(data), "utf8")
 (base / "Custom-Sounds/README.txt").write_text(
-    "Miejsce na własne nagrania. Wersja 0.2.0-rc.1 nie obsługuje jeszcze audio.", "utf8"
+    "Miejsce na własne nagrania. Przeciągnij WAV PCM 16 bit do zakładki Muzyka i efekty.", "utf8"
 )
 font = Path("/usr/share/fonts/truetype/dejavu")
 if font.exists():
@@ -88,10 +92,10 @@ guides = {
             ),
             (
                 "Pobierz serwer",
-                "Wybierz Hostuj serwer → Instaluj / napraw HLDS. Poczekaj na koniec pobierania Valve. W Trybach gry możesz zaimportować profil z Profiles. Domyślnie jest 10 miejsc i de_dust2.",
+                "Wybierz Hostuj serwer → URUCHOM SERWER. Brakujące składniki pobierze launcher. W Trybach gry możesz zaimportować profil z Profiles. Domyślnie jest 10 miejsc i de_dust2.",
             ),
             (
-                "Kliknij START",
+                "Kliknij URUCHOM SERWER",
                 "Zostaw otwarte okna launchera i HLDS. Poczekaj na mapę i ping. Wybierz adres karty Radmin VPN albo LAN. Kliknij Kopiuj z hasłem, wyślij prywatnie, potem Graj u siebie. Nie udostępniaj całego folderu danych.",
             ),
             (
@@ -113,7 +117,7 @@ guides = {
             ),
             (
                 "Pobieranie przerwane",
-                "Sprawdź Internet i wolne miejsce. Ponów Instaluj / napraw HLDS. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
+                "Sprawdź Internet i wolne miejsce. Wybierz Stan i naprawa → Host → Weryfikuj przez Valve. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
             ),
             (
                 "Naprawa i usunięcie",
