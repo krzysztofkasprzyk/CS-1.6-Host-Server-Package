@@ -19,6 +19,15 @@ BrandingText "Friends   /   0.1.0"
 !insertmacro MUI_LANGUAGE "Polish"
 Section
  SetShellVarContext current
+ ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
+ StrCmp $0 "$INSTDIR" install
+ IfFileExists "$INSTDIR\Friends.exe" collision
+ IfFileExists "$INSTDIR\Friends-License.txt" collision
+ IfFileExists "$INSTDIR\Uninstall-Friends.exe" collision install
+ collision:
+ MessageBox MB_ICONSTOP|MB_OK "W tym folderze są pliki o tej samej nazwie. Wybierz pusty katalog." /SD IDOK
+ Abort
+ install:
  SetOutPath "$INSTDIR"
  File "../dist/Friends.exe"
  File /oname=Friends-License.txt "../LICENSE"

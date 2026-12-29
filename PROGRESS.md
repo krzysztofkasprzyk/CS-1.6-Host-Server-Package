@@ -2,3 +2,7 @@
 2. Moduły profili, Steam, SteamCMD, HLDS i A2S. Do spięcia z GUI i testami.
 3–5. GUI skompilowane i wyświetlone (Mono/Xvfb). Steam i HLDS na Windows jeszcze nieprzetestowane.
 6. EXE i instalator NSIS zbudowane. 20 kontroli Mono, w tym UDP i nawigacja. Następnie pakowanie i Windows CI.
+7. Classic, Competitive 5v5 i Casual jako profile cvar. Import BSP bez dodatkowych zależności.
+8. Audio, pluginy i osiągnięcia pozostają w planie ROADMAP.md.
+9. Zbudowano wydanie testowe 0.1.0, wygenerowano PDF i ZIP, sprawdzono SHA-256. Workflow Windows przygotowany. GitHub nie przyznał createRepository. Publikacja wg CONTRIBUTING.md.
+Następny krok: docs/Tests.md na Windows, w pierwszej kolejności pobranie App 90, logowanie Steam i dwóch graczy w LAN, następnie VPN. Nie wdrażać pluginów przed potwierdzeniem bazowej sesji.
