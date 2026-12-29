@@ -6,3 +6,4 @@
 8. Audio, pluginy i osiągnięcia pozostają w planie ROADMAP.md.
 9. Zbudowano wydanie testowe 0.1.0, wygenerowano PDF i ZIP, sprawdzono SHA-256. Workflow Windows przygotowany. GitHub nie przyznał createRepository. Publikacja wg CONTRIBUTING.md.
 Następny krok: docs/Tests.md na Windows, w pierwszej kolejności pobranie App 90, logowanie Steam i dwóch graczy w LAN, następnie VPN. Nie wdrażać pluginów przed potwierdzeniem bazowej sesji.
+Audyt 0.1.0 zakończony. Punkt startowy 7f6c084 i zgodne archiwa, ryzyka w AUDIT.md.
