@@ -39,18 +39,33 @@ static class Network {
         while((v=r.ReadByte())!=0)b.Add(v);
         return Encoding.UTF8.GetString(b.ToArray());
     }
-    public static string Decode(byte[] b){
+    public class Reply{
+        public int Players,Capacity,Protocol;
+        public string Name,Map;
+        public long Ping;
+        public override string ToString(){return Map+"   •   "+Players+" / "+Capacity+" graczy   •   "+Ping+" ms";}
+        public void Joinable(){
+            if(Protocol!=48)throw new InvalidDataException("Protokół "+Protocol+". Wymagany serwer Steam CS 1.6 (48). Zaktualizuj HLDS.");
+            if(Players>=Capacity)throw new Exception("Serwer pełny. Zaczekaj na wolne miejsce.");
+        }
+    }
+    public static string Decode(byte[] b){return Parse(b).ToString();}
+    public static Reply Parse(byte[] b){
         using(var r=new BinaryReader(new MemoryStream(b))){
             if(r.ReadInt32()!=-1)throw new InvalidDataException();
             byte type=r.ReadByte();
-            if(type==73)r.ReadByte();else if(type==109)Field(r);else throw new InvalidDataException();
-            Field(r);string map=Field(r);
+            var reply=new Reply();if(type==73)reply.Protocol=r.ReadByte();else if(type==109)Field(r);else throw new InvalidDataException();
+            reply.Name=Field(r);string map=Field(r);
             if(Field(r)!="cstrike"||!Profile.ValidMap(map))throw new InvalidDataException();
             Field(r);if(type==73)r.ReadUInt16();
-            return map+"   •   "+r.ReadByte()+" / "+r.ReadByte()+" graczy";
+            reply.Map=map;reply.Players=r.ReadByte();reply.Capacity=r.ReadByte();
+            if(type==109)reply.Protocol=r.ReadByte();
+            if(reply.Capacity<1||reply.Capacity>32||reply.Players>reply.Capacity)throw new InvalidDataException();
+            return reply;
         }
     }
-    public static string Info(string target){
+    public static string Info(string target){return Query(target).ToString();}
+    public static Reply Query(string target){
         using(var s=new UdpClient()){
             s.Client.ReceiveTimeout=1600;
             s.Connect(Address(target));
@@ -59,7 +74,29 @@ static class Network {
             for(int i=0;i<2;i++){
                 s.Send(q,q.Length);var b=s.Receive(ref peer);
                 if(b.Length==9&&b[4]==65){q=Request().Concat(b.Skip(5)).ToArray();continue;}
-                return Decode(b)+"   •   "+watch.ElapsedMilliseconds+" ms";
+                var result=Parse(b);result.Ping=watch.ElapsedMilliseconds;return result;
+            }
+            throw new InvalidDataException();
+        }
+    }
+    public static string Players(string target){
+        using(var s=new UdpClient()){
+            s.Client.ReceiveTimeout=1200;s.Connect(Address(target));
+            byte[] q={255,255,255,255,85,255,255,255,255};
+            IPEndPoint peer=null;
+            for(int i=0;i<2;i++){
+                s.Send(q,q.Length);var b=s.Receive(ref peer);
+                if(b.Length==9&&b[4]==65){Array.Copy(b,5,q,5,4);continue;}
+                using(var r=new BinaryReader(new MemoryStream(b))){
+                    if(r.ReadInt32()!=-1||r.ReadByte()!=68)throw new InvalidDataException();
+                    int count=r.ReadByte();var rows=new List<string>();
+                    if(count>32)throw new InvalidDataException();
+                    while(count-->0){
+                        r.ReadByte();string name=Field(r);int score=r.ReadInt32();r.ReadSingle();
+                        rows.Add(name.Replace("\n"," ")+" ("+score+")");
+                    }
+                    return String.Join("  •  ",rows);
+                }
             }
             throw new InvalidDataException();
         }

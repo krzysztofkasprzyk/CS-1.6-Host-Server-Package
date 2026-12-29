@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.0.0")]
+[assembly:AssemblyVersion("0.2.0.0")]
 
 public class App:Form {
     static Color ink=Color.FromArgb(22,26,27),panel=Color.FromArgb(34,40,41),
@@ -70,7 +70,7 @@ public class App:Form {
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.1.0";StartPosition=FormStartPosition.CenterScreen;
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.1";StartPosition=FormStartPosition.CenterScreen;
         var area=Screen.PrimaryScreen.WorkingArea;
         Size=new Size(Math.Min(U(824),area.Width),Math.Min(U(735),area.Height));
         nav.Dock=DockStyle.Left;nav.Width=U(200);nav.BackColor=panel;nav.Padding=new Padding(U(6));
@@ -88,7 +88,7 @@ public class App:Form {
         password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.1.0   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.1   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.Read(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }

@@ -6,6 +6,16 @@ using System.Linq;
 
 class Server {
     Process child;
+    public DateTime Started;
+    DateTime sample;
+    TimeSpan previous;
+    public string Metrics(){
+        child.Refresh();
+        var now=DateTime.UtcNow;var cpu=child.TotalProcessorTime;
+        double use=(cpu-previous).TotalMilliseconds/Math.Max(1,(now-sample).TotalMilliseconds)/Environment.ProcessorCount;
+        previous=cpu;sample=now;
+        return "CPU "+use.ToString("P0")+"    RAM "+child.WorkingSet64/1048576+" MB    Uptime "+(now-Started).ToString(@"hh\:mm\:ss");
+    }
     public Profile Active;
     public string Secret;
     public bool Running {get{return child!=null&&!child.HasExited;}}
@@ -14,13 +24,20 @@ class Server {
         string config=profile.Config(password);
         if(!Install.Ready()||!File.Exists(Path.Combine(Store.Mod,"maps",profile.Map+".bsp")))
             throw new Exception("Brakuje serwera lub mapy. Użyj instalacji HLDS.");
+        MapsIO.Check(profile.Map);
         Network.Free(profile.Port);
+        if(Extensions.Needed(profile)){
+            if(!Extensions.Ready())throw new Exception("Napraw dodatki przed startem.");
+            var lines=profile.Audio?Clips.Lines():new string[0];
+            if(lines.Any(x=>!File.Exists(Clips.FileFor(x))))throw new Exception("Brakuje nagrania z playlisty.");
+            Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
+        }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args="-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
+        string args=(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
             " -maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
             WorkingDirectory=Store.Server,UseShellExecute=false});
-        Active=profile;Secret=password;
+        Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;
     }
     // Windows HLDS uses console input records rather than a redirected pipe.
     [StructLayout(LayoutKind.Explicit,Size=20)]

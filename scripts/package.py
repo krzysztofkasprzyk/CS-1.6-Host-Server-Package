@@ -23,7 +23,7 @@ for mode in ["Classic", "Competitive 5v5", "Casual"]:
     data = {"Version": 1, "Map": "de_dust2", "Mode": mode, "Port": 27015, "Slots": 10}
     (base / "Profiles" / (mode + ".json")).write_text(json.dumps(data), "utf8")
 (base / "Custom-Sounds/README.txt").write_text(
-    "Miejsce na własne nagrania. Wersja 0.1.0 nie obsługuje jeszcze audio.", "utf8"
+    "Miejsce na własne nagrania. Wersja 0.2.0-rc.1 nie obsługuje jeszcze audio.", "utf8"
 )
 font = Path("/usr/share/fonts/truetype/dejavu")
 if font.exists():
@@ -148,7 +148,7 @@ for i, (filename, (title, sections)) in enumerate(guides.items(), 1):
     assert y > 45
     pdf.setFont("title", 10)
     pdf.drawString(
-        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.1.0     •     WYDANIE TESTOWE"
+        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.1     •     WYDANIE TESTOWE"
     )
     pdf.save()
 
@@ -162,7 +162,7 @@ sums = base / "SHA256SUMS.txt"
 sums.write_text(
     "".join(f"{digest(p)}  {p.relative_to(base).as_posix()}\n" for p in files), "utf8"
 )
-archive = dist / "CS16-Friends-v0.1.0.zip"
+archive = dist / "CS16-Friends-v0.2.0-rc.1.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
     for p in files + [sums]:
         out.write(p, p.relative_to(base))

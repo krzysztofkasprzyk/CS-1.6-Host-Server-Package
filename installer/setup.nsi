@@ -3,11 +3,11 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !define APP "CS 1.6 Friends Launcher"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
-Name "${APP} 0.1.0"
+Name "${APP} 0.2.0-rc.1"
 OutFile "../dist/CS16-Friends-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
-BrandingText "Friends   /   0.1.0"
+BrandingText "Friends   /   0.2.0-rc.1"
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -17,6 +17,16 @@ BrandingText "Friends   /   0.1.0"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Polish"
+Function .onInit
+ SetRegView 64
+ ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Release"
+ SetRegView 32
+ IntCmp $0 378389 ready missing ready
+ missing:
+ MessageBox MB_OK|MB_ICONSTOP "Wymagany .NET Framework 4.5 lub nowszy. Zaktualizuj system Windows." /SD IDOK
+ Abort
+ ready:
+FunctionEnd
 Section
  SetShellVarContext current
  ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
@@ -35,7 +45,7 @@ Section
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.1.0"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.1"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-Friends.exe$\"'

@@ -11,26 +11,45 @@ using Microsoft.Win32;
 public class Profile {
     public int Version=1, Port=27015, Slots=10;
     public string Map="de_dust2", Mode="Classic";
-    public static readonly string[] Modes={"Classic","Competitive 5v5","Casual"};
+    public static readonly string[] Modes={"Classic","Competitive 5v5","Casual","Low Gravity","Only AWP","Only Deagle","Only Pistols","Knife Only","Random Weapons","Only Headshots","One Shot One Kill","Team Deathmatch","GunGame"};
+    public int ModeIndex {get{return Array.IndexOf(Modes,Mode);}}
+    public string Name="Friends";
+    public int Minutes=30,Rounds=0,Freeze=5,Money=800,Gravity=800,Speed=320,Limit=2;
+    public decimal Round=2.5m,Buy=1.5m;
+    public bool Friendly, Balance=true, Voice=true, Spectators=true, Audio;
+    public void Defaults(string mode){
+        Mode=mode;
+        if(mode==Modes[1]){Slots=10;Freeze=10;Round=1.75m;Friendly=true;Rounds=30;Minutes=0;}
+        if(mode==Modes[2]){Freeze=2;Round=3;Money=16000;Minutes=25;}
+        if(mode=="Low Gravity")Gravity=350;
+    }
     public void Check(){
         if(Version!=1 || Port<1024 || Port>65535 || Slots<2 || Slots>32 ||
-           !Modes.Contains(Mode) || !ValidMap(Map) || (Mode==Modes[1] && Slots!=10))
+           ModeIndex<0 || !ValidMap(Map) || (Mode==Modes[1] && Slots!=10))
             throw new Exception("Sprawdź profil, mapę i port. 5v5 wymaga 10 miejsc.");
+        if(String.IsNullOrWhiteSpace(Name)||!Regex.IsMatch(Name,@"\A[a-zA-Z0-9 _.-]{1,32}\z"))
+            throw new Exception("Nazwa serwera wymaga 1–32 znaków ASCII, bez poleceń.");
+        if(Minutes<0||Minutes>180||Rounds<0||Rounds>100||Freeze<0||Freeze>60||Money<800||Money>16000||
+           Gravity<100||Gravity>1600||Speed<100||Speed>1000||Limit<0||Limit>16||Round<1||Round>9||Buy<0.25m||Buy>9)
+            throw new Exception("Parametry rundy poza zakresem. Przywróć ustawienia trybu.");
     }
     public static bool ValidMap(string name){return Regex.IsMatch(name??"", @"\A[a-zA-Z0-9_-]{1,48}\z");}
     public string Config(string secret){
         Check();
         if(!Regex.IsMatch(secret??"", @"\A[A-Za-z0-9_-]{8,30}\z"))
             throw new Exception("Hasło wymaga 8–30 znaków ASCII (litery, cyfry, _ lub -).");
-        string rules=Mode==Modes[1]?"mp_freezetime 10\nmp_roundtime 1.75\nmp_friendlyfire 1\nmp_startmoney 800\nmp_maxrounds 30\nmp_timelimit 0":
-            Mode==Modes[2]?"mp_freezetime 2\nmp_roundtime 3\nmp_friendlyfire 0\nmp_startmoney 16000\nmp_maxrounds 0\nmp_timelimit 25":
-            "mp_freezetime 5\nmp_roundtime 2.5\nmp_friendlyfire 0\nmp_startmoney 800\nmp_maxrounds 0\nmp_timelimit 30";
-        return "hostname \"Friends | "+Mode+"\"\nsv_lan 0\nrcon_password \"\"\nsv_password \""+secret+"\"\nlog on\n"+rules+"\n";
+        return String.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "hostname \"{0}\"\nsv_lan 0\nrcon_password \"\"\nsv_password \"{1}\"\nlog on\nsv_allowdownload 1\n"+
+            "mp_freezetime {2}\nmp_roundtime {3}\nmp_friendlyfire {4}\nmp_startmoney {5}\nmp_maxrounds {6}\nmp_timelimit {7}\n"+
+            "mp_buytime {8}\nmp_autoteambalance {9}\nmp_limitteams {10}\nallow_spectators {11}\nsv_voiceenable {12}\nsv_gravity {13}\nsv_maxspeed {14}\n",
+            Name,secret,Freeze,Round,Friendly?1:0,Money,Rounds,Minutes,Buy,Balance?1:0,Limit,Spectators?1:0,Voice?1:0,Gravity,Speed);
     }
     public static Profile Read(string file){
+        if(new FileInfo(file).Length>32768)throw new InvalidDataException("Profil przekracza 32 KB.");
         var json=File.ReadAllText(file);
         if(!Regex.IsMatch(json,"\"Version\"\\s*:")) throw new Exception("Brakuje wersji profilu.");
         var p=new JavaScriptSerializer().Deserialize<Profile>(json);
+        if(json.IndexOf("\"Freeze\"",StringComparison.Ordinal)<0)p.Defaults(p.Mode);
         p.Check();return p;
     }
     public void Save(string file){Check();Store.Write(file,new JavaScriptSerializer().Serialize(this));}
@@ -72,8 +91,9 @@ static class Steam {
         return !String.IsNullOrEmpty(dir)&&files.All(f=>File.Exists(Path.Combine(dir,f))&&new FileInfo(Path.Combine(dir,f)).Length>0);
     }
     public static bool Game(string dir){return Complete(dir,"hl.exe","cstrike/liblist.gam","cstrike/cl_dlls/client.dll");}
-    public static string Detect(string steam){
-        if(steam==null)return null;
+    public static string Detect(string steam){return Games(steam).FirstOrDefault();}
+    public static IEnumerable<string> Games(string steam){
+        if(steam==null)yield break;
         var dirs=new List<string>{steam};
         string vdf=Path.Combine(steam,"steamapps","libraryfolders.vdf");
         if(File.Exists(vdf))foreach(Match m in Regex.Matches(File.ReadAllText(vdf),@"""(?:path|\d+)""\s+""([^""]+)""")){
@@ -88,9 +108,8 @@ static class Steam {
                 if(m.Success)folder=m.Groups[1].Value;
             }
             string game=Path.Combine(apps,"common",folder);
-            if(Game(game))return game;
+            if(File.Exists(manifest)&&Game(game))yield return game;
         }
-        return null;
     }
     public static void Open(string uri){Process.Start(new ProcessStartInfo(uri){UseShellExecute=true});}
     public static void Play(string target,string password){

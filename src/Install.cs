@@ -1,15 +1,25 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using System.Net;
+
 using System.Diagnostics;
 using System.Security.Cryptography;
 
 static class Install {
     const string Url="https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip";
     const string Hash="7669b170dee42db8ee2273775ed7dfb2d173bdba1b849f70d2c7b379290bce13";
+    public static string Cmd{get{return Store.FileAt("SteamCMD/steamcmd.exe");}}
+    public static bool Binary(string file){
+        if(!File.Exists(file))return false;
+        using(var r=new BinaryReader(File.Open(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))){
+            if(r.BaseStream.Length<1024||r.ReadInt16()!=0x5a4d)return false;
+            r.BaseStream.Position=60;int offset=r.ReadInt32();
+            if(offset<64||offset>r.BaseStream.Length-4)return false;
+            r.BaseStream.Position=offset;return r.ReadInt32()==0x4550;
+        }
+    }
     public static bool Ready(){
-        return Steam.Complete(Store.Server,"hlds.exe","swds.dll","valve/liblist.gam","cstrike/liblist.gam","cstrike/dlls/mp.dll","cstrike/maps/de_dust2.bsp");
+        return Binary(Path.Combine(Store.Server,"hlds.exe"))&&Binary(Path.Combine(Store.Mod,"dlls/mp.dll"))&&Binary(Path.Combine(Store.Server,"swds.dll"))&&Steam.Complete(Store.Server,"hlds.exe","swds.dll","valve/liblist.gam","cstrike/liblist.gam","cstrike/dlls/mp.dll","cstrike/maps/de_dust2.bsp");
     }
     public static void Verify(string zip){
         using(var sha=SHA256.Create())
@@ -21,13 +31,13 @@ static class Install {
         Directory.CreateDirectory(Store.Server);
         string dir=Directory.CreateDirectory(Store.FileAt("SteamCMD")).FullName;
         string exe=Path.Combine(dir,"steamcmd.exe"),zip=exe+".zip";
-        if(!File.Exists(exe)){
-            progress("Pobieranie SteamCMD…");
-            ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-            using(var client=new WebClient())client.DownloadFile(Url,zip);
+        if(!Binary(exe)){
+            Extensions.Download(Url,Hash,zip,progress);
             Verify(zip);
-            using(var archive=ZipFile.OpenRead(zip))archive.GetEntry("steamcmd.exe").ExtractToFile(exe,true);
-            File.Delete(zip);
+            string tmp=exe+".new";
+            using(var archive=ZipFile.OpenRead(zip))archive.GetEntry("steamcmd.exe").ExtractToFile(tmp,true);
+            if(!Binary(tmp))throw new InvalidDataException("Nieprawidłowy SteamCMD.");
+            if(File.Exists(exe))File.Replace(tmp,exe,exe+".bak");else File.Move(tmp,exe);
         }
         for(int i=1;i<=4;i++){
             progress("SteamCMD • próba "+i+"/4. Trwa instalacja i weryfikacja…");
