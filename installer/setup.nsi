@@ -1,0 +1,43 @@
+Unicode true
+RequestExecutionLevel user
+!include "MUI2.nsh"
+!define APP "CS 1.6 Friends Launcher"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
+Name "${APP} 0.1.0"
+OutFile "../dist/CS16-Friends-Setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
+InstallDirRegKey HKCU "${KEY}" "InstallLocation"
+BrandingText "Friends   /   0.1.0"
+!define MUI_ABORTWARNING
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Friends.exe"
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Polish"
+Section
+ SetShellVarContext current
+ SetOutPath "$INSTDIR"
+ File "../dist/Friends.exe"
+ File /oname=Friends-License.txt "../LICENSE"
+ WriteUninstaller "$INSTDIR\Uninstall-Friends.exe"
+ CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
+ CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
+ WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.1.0"
+ WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Friends.exe"
+ WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
+ WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-Friends.exe$\"'
+SectionEnd
+Section "Uninstall"
+ SetShellVarContext current
+ Delete "$DESKTOP\${APP}.lnk"
+ Delete "$SMPROGRAMS\${APP}.lnk"
+ Delete "$INSTDIR\Friends.exe"
+ Delete "$INSTDIR\Friends-License.txt"
+ Delete "$INSTDIR\Uninstall-Friends.exe"
+ DeleteRegKey HKCU "${KEY}"
+ RMDir "$INSTDIR"
+SectionEnd

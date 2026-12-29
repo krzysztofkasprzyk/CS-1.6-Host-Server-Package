@@ -287,7 +287,9 @@ public class App:Form {
         Line("04   Pozostali wybierają Graj → Wklej zaproszenie → POŁĄCZ. Host wybiera Graj u siebie.");
         Line("05   Zostaw launcher otwarty. Aktualizację lub naprawę wykonasz przez ponowne uruchomienie instalatora.");
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
     [STAThread] public static void Main(){
+        if(Environment.OSVersion.Platform==PlatformID.Win32NT)SetProcessDPIAware();
         Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         using(var mutex=new Mutex(false,"Local\\FriendsLauncher16")){
             if(!mutex.WaitOne(0)){MessageBox.Show("Launcher jest już otwarty.");return;}
