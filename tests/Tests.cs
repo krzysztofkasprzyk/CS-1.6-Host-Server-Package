@@ -61,11 +61,65 @@ class Tests {
                 Check(result.Contains("de_train")&&result.Contains("3 / 10"),"UDP A2S challenge and reply");
             }
             Reject(()=>Network.Decode(new byte[]{1,2}),"truncated packet");
+            var legacy=Store.FileAt("legacy.json");
+            Fixture(legacy,"{\"Version\":1,\"Mode\":\"Competitive 5v5\",\"Slots\":10}");
+            Check(Profile.Read(legacy).Friendly&&Profile.Read(legacy).Rounds==30,"legacy 5v5 upgrade");
+            p=new Profile{Name="ok;quit"};Reject(p.Check,"hostname injection");
+            p=new Profile{Money=-1};Reject(p.Check,"negative money");
+            p=new Profile{Round=1.75m};Check(p.Config(key).Contains("mp_roundtime 1.75"),"dot decimal");
+            p.Audio=true;Check(Extensions.Needed(p),"audio dependencies");
+            var reply=new Network.Reply{Protocol=47,Capacity=10};Reject(reply.Joinable,"legacy protocol");
+            reply.Protocol=48;reply.Players=10;Reject(reply.Joinable,"eleventh player");
+            Reject(()=>MapsIO.SafePath("../server.cfg"),"path traversal");
+            Reject(()=>MapsIO.SafePath("maps/con.bsp"),"reserved device");
+            Reject(()=>MapsIO.SafePath("addons/plugin.dll"),"dll in map");
+            string bad=Store.FileAt("broken.zip");Fixture(bad);Reject(()=>MapsIO.Import(bad),"damaged zip");
+            string bsp=Store.FileAt("test.bsp");Fixture(bsp);Reject(()=>MapsIO.Import(bsp),"bad BSP");
+            using(var w=new BinaryWriter(File.Create(bsp))){
+                w.Write(30);w.Write(124);w.Write(2);w.Write(new byte[114]);
+            }
+            Check(MapsIO.Import(bsp)=="test","BSP header import");
+            Reject(()=>MapsIO.Import(bsp),"no overwrite");
+            Fixture(Path.Combine(Store.Mod,"maps/test.res"),"extra.wad");Reject(()=>MapsIO.Check("test"),"missing WAD");
+            Fixture(Path.Combine(Store.Mod,"extra.wad"));MapsIO.Check("test");
+            string wav=Store.FileAt("sample.wav");
+            Fixture(wav);Reject(()=>Clips.Add(wav,"join","*",0,1,true),"broken WAV");
+            using(var f=File.Create(wav))f.SetLength(67108865);
+            Reject(()=>Clips.Add(wav,"join","*",0,1,true),"WAV size");
+            using(var w=new BinaryWriter(File.Create(wav))){
+                w.Write(0x46464952);w.Write(36+128000);w.Write(0x45564157);w.Write(0x20746d66);w.Write(16);w.Write((short)1);
+                w.Write((short)2);w.Write(16000);w.Write(64000);w.Write((short)4);w.Write((short)16);
+                w.Write(0x61746164);w.Write(128000);w.Write(new byte[128000]);
+            }
+            for(int i=0;i<2;i++)Clips.Add(wav,"join","*",1,1,true);
+            Check(Clips.Lines().Length==1&&new FileInfo(Clips.FileFor(Clips.Lines()[0])).Length==44144,"WAV downmix trim dedup");
+            Reject(()=>Clips.Add(wav,"join","invalid",0,2,true),"SteamID restriction");
+            Reject(()=>Clips.Add(wav,"join","*",3,1,true),"WAV start outside track");
+            Check(!Install.Binary(wav),"damaged EXE");
+            string cache=Environment.GetEnvironmentVariable("FRIENDS_CACHE");
+            if(!String.IsNullOrEmpty(cache)){
+                foreach(string z in Directory.GetFiles(cache,"*.zip"))File.Copy(z,Store.FileAt(Extensions.Hash(z)+".zip"));
+                Extensions.Install(Console.WriteLine);
+                Check(Extensions.Ready(),"pinned AMXX + Metamod packages");
+                File.Delete(Path.Combine(Extensions.Addons,"amxmodx/plugins/friends.amxx"));
+                Check(!Extensions.Ready(),"missing plugin");
+                Extensions.Install(Console.WriteLine);
+                Check(Extensions.Ready(),"repair plugin");
+            }
+            File.Delete(file);
             using(var app=new App()){
                 app.Show();Application.DoEvents();
                 var buttons=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Left).Controls.OfType<Button>().ToList();
-                foreach(var b in buttons){b.PerformClick();Application.DoEvents();}
-                Check(buttons.Count==8,"navigation smoke");app.Close();
+                foreach(var b in buttons){
+                    b.PerformClick();Application.DoEvents();
+                    if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Start","Muzyka i efekty","Tryby gry","Ustawienia"}.Contains(b.Text)){
+                        using(var image=new System.Drawing.Bitmap(app.ClientSize.Width,app.ClientSize.Height)){
+                            using(var g=System.Drawing.Graphics.FromImage(image))g.CopyFromScreen(app.PointToScreen(System.Drawing.Point.Empty),System.Drawing.Point.Empty,app.ClientSize);
+                            image.Save("docs/"+b.Text.Replace(" ","-")+".png",System.Drawing.Imaging.ImageFormat.Png);
+                        }
+                    }
+                }
+                Check(buttons.Count==12,"navigation smoke");app.Close();
             }
             Console.WriteLine(count+" passed");
         }finally{Directory.Delete(root,true);}
