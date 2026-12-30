@@ -15,7 +15,7 @@ public partial class App {
     static readonly string[] Roles={"Pełna • zalecana","Gracz","Host + gracz","Sam serwer"};
     void InitSetup(){
         role.Items.AddRange(Roles);
-        var step=(File.Exists(Store.FileAt(Pending))?Read(Pending):Read("role.txt")).Split('|');int at;
+        var step=(File.Exists(Store.FileAt(Pending))?Read(Pending):Read("role.txt")).Split(new char[]{'|'});int at;
         role.SelectedIndex=Int32.TryParse(step[0],out at)&&at>=0&&at<Roles.Length?at:0;
         useVpn.Checked=step.Length==2&&step[1]=="vpn";
         var args=Environment.GetCommandLineArgs();
@@ -47,7 +47,7 @@ public partial class App {
         Row(Btn(File.Exists(Store.FileAt(Pending))?"WZNÓW INSTALACJĘ":"ZAINSTALUJ",()=>Provision(false),true),
             Btn("Sprawdź komputer",Components));
     }
-    static bool IsStandard(string map){return "de_dust2 de_inferno de_nuke de_train de_aztec de_dust cs_office cs_assault cs_italy".Split(' ').Contains(map);}
+    static bool IsStandard(string map){return "de_dust2 de_inferno de_nuke de_train de_aztec de_dust cs_office cs_assault cs_italy".Split(new char[]{' '}).Contains(map);}
     static bool HostRole(int index){return index!=1;}
     async void Provision(bool repair){
         if(busy||host.Running){status.Text="Zatrzymaj serwer przed instalacją.";return;}

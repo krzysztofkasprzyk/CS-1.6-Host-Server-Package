@@ -20,16 +20,16 @@ public partial class App {
     SoundPlayer preview=new SoundPlayer();
     Dictionary<string,NumericUpDown> numbers=new Dictionary<string,NumericUpDown>();
     Dictionary<string,CheckBox> switches=new Dictionary<string,CheckBox>();
-    string[] tags="join start end ct tt mvp first head double triple multi five knife grenade team plant defuse finish".Split(' ');
+    string[] tags="join start end ct tt mvp first head double triple multi five knife grenade team plant defuse finish".Split(new char[]{' '});
     void InitManager(){
         foreach(string rule in new[]{"Round 1 9","Minutes 0 180","Rounds 0 100","Freeze 0 60","Money 800 16000","Buy 0.25 9","Limit 0 16","Gravity 100 1600","Speed 100 1000"}){
-            var v=rule.Split(' ');bool frac=v[0]=="Buy"||v[0]=="Round";
+            var v=rule.Split(new char[]{' '});bool frac=v[0]=="Buy"||v[0]=="Round";
             numbers[v[0]]=new NumericUpDown{Maximum=int.Parse(v[2]),Minimum=decimal.Parse(v[1],System.Globalization.CultureInfo.InvariantCulture),DecimalPlaces=frac?2:0,Increment=frac?0.25m:1};
         }
         foreach(string item in new[]{"Friendly|Friendly fire","Balance|Wyrównuj drużyny","Voice|Rozmowy głosowe","Spectators|Obserwatorzy"}){
-            var v=item.Split('|');switches[v[0]]=new CheckBox{Text=v[1]};
+            var v=item.Split(new char[]{'|'});switches[v[0]]=new CheckBox{Text=v[1]};
         }
-        events.Items.AddRange("Wejście|Start rundy|Koniec rundy|Wygrana CT|Wygrana TT|MVP wg zabójstw|Pierwsza krew|Headshot|Double kill|Triple kill|Multi kill|5 zabójstw|Nóż|Granat|Team kill|Bomba|Rozbrojenie|Koniec mapy".Split('|'));
+        events.Items.AddRange("Wejście|Start rundy|Koniec rundy|Wygrana CT|Wygrana TT|MVP wg zabójstw|Pierwsza krew|Headshot|Double kill|Triple kill|Multi kill|5 zabójstw|Nóż|Granat|Team kill|Bomba|Rozbrojenie|Koniec mapy".Split(new char[]{'|'}));
         events.SelectedIndex=0;
         mode.SelectionChangeCommitted+=(s,e)=>Safe(()=>{
             var p=new Profile{Name=serverName.Text,Map=map.Text,Port=(int)port.Value,Slots=(int)slots.Value,Audio=audio.Checked};

@@ -18,7 +18,7 @@ static class Dependencies {
         using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("dependencies.tsv"))){
             reader.ReadLine();string s;
             while((s=reader.ReadLine())!=null){
-                var parts=s.Split('|');
+                var parts=s.Split(new char[]{'|'});
                 if(parts.Length!=12)throw new InvalidDataException("Manifest zależności.");
                 rows.Add(parts[0],parts);
             }
@@ -102,8 +102,13 @@ static class Dependencies {
         Marshal.StructureToPtr(input,data.File,false);
         try{
             if(WinVerifyTrust(new IntPtr(-1),ref guid,ref data)!=0)throw new InvalidDataException("Windows nie potwierdził podpisu "+id+". Sprawdź datę i dostęp do Internetu.");
-            using(var cert=new X509Certificate2(X509Certificate.CreateFromSignedFile(path)))
+            var signed=X509Certificate.CreateFromSignedFile(path);
+            try{
+                var cert=new X509Certificate2(signed);
+                try{
                 if(cert.GetNameInfo(X509NameType.SimpleName,false)!=(id=="Steam"?"Valve Corp.":"Famatech Corp."))throw new InvalidDataException("Niewłaściwy wydawca.");
+                }finally{cert.Reset();}
+            }finally{signed.Reset();}
         }finally{Marshal.DestroyStructure(data.File,typeof(FileTrust));Marshal.FreeHGlobal(data.File);}
     }
     public static bool SetupVendor(string id,Action<string> progress){

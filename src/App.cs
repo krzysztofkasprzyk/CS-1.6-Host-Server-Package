@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.0.2")]
+[assembly:AssemblyVersion("0.2.0.3")]
 
 public partial class App:Form {
     static Color ink=Color.FromArgb(22,26,27),panel=Color.FromArgb(34,40,41),
@@ -74,7 +74,7 @@ public partial class App:Form {
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.2";StartPosition=FormStartPosition.CenterScreen;
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.3";StartPosition=FormStartPosition.CenterScreen;
         var area=Screen.PrimaryScreen.WorkingArea;
         Size=new Size(Math.Min(U(824),area.Width),Math.Min(U(735),area.Height));
         nav.Dock=DockStyle.Left;nav.Width=U(200);nav.BackColor=panel;nav.Padding=new Padding(U(6));
@@ -92,14 +92,14 @@ public partial class App:Form {
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.2   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.3   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
         game=Read("game.txt");
         if(!Steam.Game(game))Safe(Detect);
-        if(Read("first.txt")==""||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player")){Wizard();try{Install.Storage(false);}catch(Exception e){status.Text=e.Message;}}else if(Read("version.txt")!="0.2.0-rc.2")Health(Install.Ready());else Home();
-        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.2");
+        if(Read("first.txt")==""||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player")){Wizard();try{Install.Storage(false);}catch(Exception e){status.Text=e.Message;}}else if(Read("version.txt")!="0.2.0-rc.3")Health(Install.Ready());else Home();
+        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.3");
         if(Dependencies.Windows&&Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))
             Shown+=(s,e)=>BeginInvoke(new Action(()=>Provision(false)));
         var timer=new System.Windows.Forms.Timer{Interval=4000};
@@ -145,7 +145,7 @@ public partial class App:Form {
         }
         Line("",false,signal);Line(host.Running?host.Active.Name+"   /   "+host.Active.Mode+"   •   UDP "+host.Active.Port:Install.Ready()?"HLDS zainstalowany":"HLDS do pobrania tylko dla hosta");
         Line("",false,stats);Line("",false,players);DashboardStatus();
-        if(host.Running)Line(String.Join("   ",Network.Local().Select(x=>x.Split(' ')[0]+":"+host.Active.Port)));
+        if(host.Running)Line(String.Join("   ",Network.Local().Select(x=>x.Split(new char[]{' '})[0]+":"+host.Active.Port)));
         Line(host.Running?"Oczekiwanie na odpowiedź…":"Profil   /   "+mode.Text+"   •   "+map.Text+"   •   "+slots.Value+" miejsc",false,live);
         Row(Btn("Uruchom samą grę",()=>Play("","")),Btn("Status sieci",NetworkPage));
         Line("Pierwszy raz? Wybierz hosta. Pozostali potrzebują tylko gry, adresu i hasła.");
@@ -163,7 +163,7 @@ public partial class App:Form {
         }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;}
     }
     void Remember(string file,string target){
-        var items=new[]{target}.Concat(Read(file).Split('\n')).Where(x=>x!="").Distinct().Take(25);
+        var items=new[]{target}.Concat(Read(file).Split(new char[]{'\n'})).Where(x=>x!="").Distinct().Take(25);
         Store.Write(Store.FileAt(file),String.Join("\n",items));
     }
     void Join(){
@@ -171,11 +171,11 @@ public partial class App:Form {
         Line("Adres IPv4:port lub zaproszenie od hosta");
         string saved=address.Text,savedKey=joinKey.Text;
         address.Items.Clear();
-        foreach(string a in (Read("stars")+"\n"+Read("recent")).Split('\n').Distinct())if(a!="")address.Items.Add(a);
+        foreach(string a in (Read("stars")+"\n"+Read("recent")).Split(new char[]{'\n'}).Distinct())if(a!="")address.Items.Add(a);
         address.Text=saved!=""?saved:address.Items.Count>0?address.Items[0].ToString():"";
         if(saved==address.Text)joinKey.Text=savedKey;
         Row(address,Btn("Wklej zaproszenie",()=>{
-            string[] parts=Clipboard.GetText().Trim().Split('|');
+            string[] parts=Clipboard.GetText().Trim().Split(new char[]{'|'});
             address.Text=Network.Address(parts[0]).ToString();joinKey.Text=parts.Length==2?parts[1]:"";}));
         Line("Hasło serwera");Row(joinKey,Btn("Dodaj do ulubionych",()=>{Remember("stars",Network.Address(address.Text).ToString());Join();}));
         Row(Btn("POŁĄCZ",()=>{string a=Network.Address(address.Text).ToString();Remember("recent",a);Play(a,joinKey.Text);},true),
@@ -209,7 +209,7 @@ public partial class App:Form {
     }
     void RefreshMaps(){
         string old=map.Text;map.Items.Clear();
-        map.Items.AddRange("de_dust2 de_inferno de_nuke de_train de_aztec de_dust cs_office cs_assault cs_italy".Split(' '));
+        map.Items.AddRange("de_dust2 de_inferno de_nuke de_train de_aztec de_dust cs_office cs_assault cs_italy".Split(new char[]{' '}));
         string dir=Path.Combine(Store.Mod,"maps");
         if(Directory.Exists(dir))foreach(string f in Directory.GetFiles(dir,"*.bsp")){
             string name=Path.GetFileNameWithoutExtension(f);
@@ -254,7 +254,7 @@ public partial class App:Form {
             if(busy)return;StopHost(); }));
         Row(Btn("Kopiuj z hasłem",()=>{
             if(!host.Running||!responding||ip.Text==""||!Network.Local().Contains(ip.Text))throw new Exception("Uruchom serwer i wybierz kartę.");
-            Clipboard.SetText(ip.Text.Split(' ')[0]+":"+host.Active.Port+"|"+host.Secret);
+            Clipboard.SetText(ip.Text.Split(new char[]{' '})[0]+":"+host.Active.Port+"|"+host.Secret);
             status.Text="Zaproszenie zawiera hasło. Wyślij je tylko zaufanym graczom.";
         }),Btn("Graj u siebie",()=>{
             if(!host.Running||!responding)throw new Exception("Poczekaj na odpowiedź UDP.");

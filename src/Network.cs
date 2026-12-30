@@ -10,7 +10,7 @@ using System.Collections.Generic;
 
 static class Network {
     public static IPEndPoint Address(string value){
-        string[] fields=value.Trim().Split(':');
+        string[] fields=value.Trim().Split(new char[]{':'});
         IPAddress ip; int port=27015;
         if(fields.Length>2||!IPAddress.TryParse(fields[0],out ip)||ip.AddressFamily!=AddressFamily.InterNetwork||
             ip.ToString()!=fields[0]||ip.GetAddressBytes()[0]>=224||ip.GetAddressBytes()[0]==0||

@@ -96,7 +96,7 @@ static class Clips {
             throw new InvalidDataException("Niepoprawna playlista. Sprawdź kopię sounds.txt.bak.");
         return lines;
     }
-    public static string FileFor(string line){return Path.Combine(Store.Mod,"sound",line.Split(' ')[2]);}
+    public static string FileFor(string line){return Path.Combine(Store.Mod,"sound",line.Split(new char[]{' '})[2]);}
     public static void Add(string file,string tag,string owner,int start,int seconds,bool normalize){
         if(!Regex.IsMatch(owner,@"\A(?:\*|STEAM_[0-5]:[01]:\d{1,12})\z")||!Regex.IsMatch(tag,@"\A[a-z]+\z")||start<0||seconds<1||seconds>12)
             throw new Exception("Podaj * lub SteamID, np. STEAM_0:1:12345.");
