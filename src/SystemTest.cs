@@ -49,6 +49,19 @@ static class SystemTest {
             catch(InvalidDataException){detail="Niezgodna odpowiedź A2S.";}
             Thread.Sleep(500);
         }
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"){
+            foreach(string dir in new[]{Store.Server,Store.Mod}){
+                foreach(string file in Directory.GetFiles(dir,"*.log")){
+                    Console.WriteLine("Diagnostic "+Path.GetFileName(file));
+                    using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+                    using(var reader=new StreamReader(stream)){
+                        string log=reader.ReadToEnd();
+                        foreach(string marker in new[]{"Unable to initialize Steam","FATAL ERROR","STEAM Auth Server","Server IP address","Master server communication disabled","couldn't exec","VAC secure","Connection to Steam","Started map","sv_lan","SteamStartValidatingUserIDTicket"})
+                            Console.WriteLine(marker+" "+log.Contains(marker));
+                    }
+                }
+            }
+        }
         var binds=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
         throw new TimeoutException(detail+" Port "+p.Port+" nasłuchuje: "+binds.Any(x=>x.Port==p.Port));
     }
@@ -84,7 +97,7 @@ static class SystemTest {
                 bool copy=check("Kopia izolowana",()=>Copy(origin,folder));
                 Store.TestServer=folder;
                 if(copy){
-                    var p=new Profile{Name="Friends-"+Guid.NewGuid().ToString("N").Substring(0,8)};
+                    var p=new Profile{LAN=true,Name="Friends-"+Guid.NewGuid().ToString("N").Substring(0,8)};
                     p.Port=Network.Available(27025);
                     string key=Store.Password();
                     bool ok=check("Classic • de_dust2 • hasło • limit 10 • A2S_INFO",()=>{

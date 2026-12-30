@@ -48,8 +48,8 @@ class Server {
             Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
         }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args=(localOnly?"+ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -norestart -port "+profile.Port+
-            " +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
+        string args=(localOnly?"-condebug +ip 127.0.0.1 ":"-nomaster ")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -norestart -port "+profile.Port+
+            " +sv_lan "+(profile.LAN?"1":"0")+" +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
             WorkingDirectory=Store.Server,UseShellExecute=localOnly});
         Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;
