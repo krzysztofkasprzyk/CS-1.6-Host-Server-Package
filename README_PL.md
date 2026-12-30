@@ -1,9 +1,9 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.4
+# CS 1.6 Friends Launcher • 0.2.0-rc.5
 
 Wydanie testowe na Windows 10/11 x64. Wymaga systemowego .NET Framework 4.5 lub nowszego, docelowo 4.8. Gracze nie potrzebują Pythona. Zobacz [wyniki i testy do wykonania](TEST_REPORT.md).
 
 1. Rozpakuj ZIP. Otwórz START-TUTAJ.pdf. Zainstaluj EXE we własnym pustym katalogu lub uruchom wersję portable. Wersja portable omija instalator, ale zapisuje dane lokalnie.
-2. W Ustawieniach wskaż folder gry lub przeciągnij hl.exe. Kliknij Uruchom grę. Jeśli to wersja Steam, zaloguj się na konto z licencją.
+2. W Ustawieniach wskaż folder gry lub wybierz **Wskaż plik EXE** i podaj hl.exe albo cstrike.exe. Kliknij Uruchom grę. Jeśli to wersja Steam, zaloguj się na konto z licencją.
 3. LAN wymaga wspólnej sieci. W Internecie zainstalujcie [Radmin VPN](https://www.radmin-vpn.com/), utwórzcie prywatną sieć i dołączcie do niej. Wymagana może być zgoda administratora. Nie konfigurujcie usług zdalnego pulpitu. [Porównanie](docs/Research.md).
 4. Host wybiera Hostuj serwer → Pobierz HLDS i uruchom. SteamCMD pobiera App 90 bez konta. Nie przerywaj instalacji.
 5. W tej samej sieci można zaznaczyć Tylko sieć lokalna (sv_lan 1). Przy VPN zostaw domyślne sv_lan 0. Wybrany adres dotyczy zaproszenia. Zmień ujawnione hasło przed startem. Host wybiera Graj u siebie.

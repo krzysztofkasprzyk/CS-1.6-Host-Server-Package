@@ -1,3 +1,7 @@
+# 0.2.0-rc.5
+
+Wybór właściwego pliku lokalnego klienta, obserwacja procesu do 20 s po jego starcie oraz poprawione wysokości pól i układ na wąskich ekranach.
+
 # 0.2.0-rc.4
 
 Wybór lokalnej instalacji i uruchomienie po zgodzie. Instalacja Steam wyłącznie na życzenie. Nowa nawigacja, grafika, opcja LAN i bezpośrednia próba połączenia przy braku odpowiedzi A2S.

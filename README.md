@@ -2,9 +2,9 @@
 
 Host uruchamia HLDS na swoim komputerze, wybiera mapę i wysyła zaproszenie. Każdy może zostać hostem.
 
-**Wydanie testowe · v0.2.0-rc.4 · Windows 10/11 x64 · interfejs polski**
+**Wydanie testowe · v0.2.0-rc.5 · Windows 10/11 x64 · interfejs polski**
 
-> **Masz własną kopię?** Zainstaluj z zaufanego źródła i wybierz **Ustawienia → Wskaż folder** lub przeciągnij hl.exe. Launcher poprosi o zgodę przed uruchomieniem lokalnego pliku. Zgodność z HLDS zależy od wersji i autoryzacji. Instalator jest niepodpisany.
+> **Masz własną kopię?** Zainstaluj z zaufanego źródła i wybierz **Ustawienia → Wskaż folder** lub wybierz **Wskaż plik EXE** i podaj hl.exe albo cstrike.exe. Launcher poprosi o zgodę przed uruchomieniem lokalnego pliku. Zgodność z HLDS zależy od wersji i autoryzacji. Instalator jest niepodpisany.
 
 [Instrukcja gracza i hosta](README_PL.md) · [Test na Windows](docs/TEST-WINDOWS.txt) · [Rozwiązywanie problemów](TROUBLESHOOTING.md) · [Historia wydań](CHANGELOG.md)
 
@@ -12,7 +12,7 @@ Host uruchamia HLDS na swoim komputerze, wybiera mapę i wysyła zaproszenie. Ka
 
 ## Pierwszy mecz
 
-1. Uruchom **CS16-Friends-Setup-v0.2.0-rc.4.exe**. Po wykryciu gry wybierz **Uruchom grę**. Instalację Steam możesz wybrać przy braku gry.
+1. Uruchom **CS16-Friends-Setup-v0.2.0-rc.5.exe**. Po wykryciu gry wybierz **Uruchom grę**. Instalację Steam możesz wybrać przy braku gry.
 2. W LAN pomiń VPN. Przez Internet dołączcie do jednej prywatnej sieci Radmin VPN. Aktualizację i instalację sterownika zatwierdza użytkownik.
 3. Host wybiera **Classic → de_dust2 → Uruchom serwer**. Po pojawieniu się pingu kopiuje zaproszenie z adresem właściwej karty sieciowej.
 4. Drugi gracz wybiera **Graj ze znajomymi → Wklej zaproszenie → Test połączenia → Połącz**. Zaproszenie zawiera hasło. Przekazuj je tylko prywatnie.
@@ -41,6 +41,7 @@ Host uruchamia HLDS na swoim komputerze, wybiera mapę i wysyła zaproszenie. Ka
 | v0.2.0-rc.1 | Profile, walidacja map, eksperymentalny plugin i dźwięki |
 | v0.2.0-rc.2 | Instalacja zależności, panel VPN i diagnostyka. Znany błąd uruchamiania na Windows |
 | v0.2.0-rc.3 | Kontrola zgodności EXE z .NET Framework |
+| v0.2.0-rc.5 | Wybór konkretnego EXE, obserwacja okna gry, poprawka obciętych opisów |
 | v0.2.0-rc.4 | Lokalne kopie gry, zgoda na Steam, nowy interfejs i opcja LAN |
 
 Tagi wskazują konkretne wersje źródeł. Numer rc oznacza kandydata do wydania. Nie zmieniamy historycznych tagów po wykryciu błędu.

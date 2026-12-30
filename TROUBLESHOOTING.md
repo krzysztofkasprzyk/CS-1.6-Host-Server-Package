@@ -1,3 +1,7 @@
+# 0.2.0-rc.5
+
+Jeśli gra się nie otwiera, sprawdź, czy działa poza launcherem. W Ustawieniach wybierz Wskaż plik EXE i ten sam plik hl.exe lub cstrike.exe. Uruchom grę bez serwera. Po zamknięciu procesu przed wykryciem okna zapisz kod wyjścia. Po 20 sekundach bez okna sprawdź Menedżer zadań. Nie uruchamiaj drugiej kopii. Programy przekazujące start innemu procesowi mogą zamknąć się pomimo otwarcia gry.
+
 # Co zrobić, gdy gra nie startuje
 
 | Objaw | Rozwiązanie |

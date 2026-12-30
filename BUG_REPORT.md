@@ -1,3 +1,7 @@
+# 0.2.0-rc.5
+
+RC4 pomijał wybór cstrike.exe przy obecności hl.exe. Po wywołaniu Process.Start brakowało kontroli procesu. Pola wyboru miały domyślną wysokość Windows mimo skalowania czcionki. W RC5 poprawiono te trzy miejsca. Powód braku startu konkretnej gry pozostaje do sprawdzenia.
+
 # RC4
 
 P1. Wykrywanie wymagało biblioteki Steam. Dodano wyszukiwanie i ręczny wybór klienta. P1. Wyłączono domyślne logowanie HLDS mogące ujawnić hasło. Zmień wcześniej ujawnione hasła. P0 otwarte. Brak odpowiedzi A2S w teście HLDS, gra dwóch klientów niepotwierdzona.

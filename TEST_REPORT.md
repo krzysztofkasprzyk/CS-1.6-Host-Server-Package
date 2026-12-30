@@ -1,3 +1,8 @@
+# RC5
+
+[Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52777316998) 94 PASS, instalacja, ponowna instalacja i usuwanie PASS. Mono 108 PASS z cache. Test kontrolowanego procesu z kodem 7, symulacja limitu czasu i wybór spośród dwóch plików PE. Kontrola wysokości pól i osobny podgląd w Mono z wymuszonym powiększeniem. Rzeczywisty klient, jego okno, Windows 10/11 przy wysokim DPI i połączenie z grą wymagają testów. Instalator na Dysku skompilowano w Mono i porównano jego zawartość z wynikiem kompilacji.
+
+
 # RC4
 
 [Windows Server 2025 • RC4](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52774698807) • 88 kontroli PASS, cicha instalacja, porównanie pliku, ponowna instalacja i usuwanie PASS. Bez dodatkowych testów zależnych od cache. Instalator na Dysku powstał w Linux/Mono z tego samego kodu i przeszedł porównanie wypakowanego pliku. Próba na Windows 10/11 nadal potrzebna.

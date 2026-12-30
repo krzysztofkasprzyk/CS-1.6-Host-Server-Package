@@ -26,3 +26,4 @@ Pierwszy przebieg Windows ujawnił mieszane separatory w oczekiwanej ścieżce t
 
 ## RC5
 Ręczny wybór dokładnego EXE i wykrywanie zakończenia procesu lub braku okna. Wysokość pól wyboru zależna od tekstu i DPI. 108 kontroli z cache na Mono. Do sprawdzenia na komputerze zgłaszającego.
+Windows Server 2025 • 94 PASS i cykl instalacji PASS. Wydanie testowe RC5.
