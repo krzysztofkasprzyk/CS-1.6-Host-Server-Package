@@ -6,12 +6,14 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 
 static class Install {
-    const string Url="https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip";
-    const string Hash="7669b170dee42db8ee2273775ed7dfb2d173bdba1b849f70d2c7b379290bce13";
+    static string Url{get{return Dependencies.Items["SteamCMD"][5];}}
+    static string Hash{get{return Dependencies.Items["SteamCMD"][6];}}
+    public static long Space(bool fresh){return fresh?2147483648L:67108864L;}
     public static void Storage(bool hosting){
         string path=Store.FileAt(Guid.NewGuid().ToString("N"));using(File.Create(path)){}File.Delete(path);
         var drive=new DriveInfo(Path.GetPathRoot(Store.Root));
-        if(drive.AvailableFreeSpace<(!hosting||Ready()?67108864L:2147483648L))throw new IOException("Zwolnij 2 GB na dysku danych HLDS.");
+        long required=Space(hosting&&!Ready());
+        if(drive.AvailableFreeSpace<required)throw new IOException("Potrzebne wolne miejsce: "+required/1048576+" MB.");
     }
     public static string Cmd{get{return Store.FileAt("SteamCMD/steamcmd.exe");}}
     public static bool Binary(string file){
@@ -44,6 +46,9 @@ static class Install {
             if(!Binary(tmp))throw new InvalidDataException("Nieprawidłowy SteamCMD.");
             if(File.Exists(exe))File.Replace(tmp,exe,exe+".bak");else File.Move(tmp,exe);
         }
+        Validate(dir,exe,progress);
+    }
+    static void Validate(string dir,string exe,Action<string> progress){
         for(int i=1;i<=4;i++){
             progress("SteamCMD • próba "+i+"/4. Trwa instalacja i weryfikacja…");
             var psi=new ProcessStartInfo(exe,"+@ShutdownOnFailedCommand 1 +@NoPromptForPassword 1 +force_install_dir \""+Store.Server+"\" +login anonymous +app_set_config 90 mod cstrike +app_update 90 validate +quit"){

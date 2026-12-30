@@ -9,3 +9,5 @@ Następny krok: docs/Tests.md na Windows, w pierwszej kolejności pobranie App 9
 Audyt 0.1.0 zakończony. Punkt startowy 7f6c084 i zgodne archiwa, ryzyka w AUDIT.md.
 
 0.2.0-rc.1 • 44 kontrole lokalne z cache, 4 zrzuty, opcjonalne komponenty z sumami, źródło Pawn, audyt i procedura testów. Pierwszeństwo ma TEST_REPORT.md. Zweryfikować prawdziwe uruchomienie i konsolę HLDS na Windows, potem plugin. Pozostałe prace obejmują pełną diagnostykę zapory, cofanie aktualizacji HLDS, FastDL, katalog map z licencjami, dodatkowe formaty dźwięku i statystyki. GitHub nadal nie pozwala utworzyć repozytorium.
+
+RC2 • zachowano tag i zweryfikowano trzy sumy RC1. Brak runnera Windows i odmowa createRepository. Rzeczywisty SteamCMD Linux 1797911874 po aktualizacji dwukrotnie przerwał pracę w QEMU i386 podczas Loading Steam API. Manifest, kontrola podpisów instalatorów i odzyskanie addons-pending wprowadzone.

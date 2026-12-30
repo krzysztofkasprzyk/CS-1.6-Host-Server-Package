@@ -1,0 +1,13 @@
+id|version|min|os|arch|source|sha256|detect|install|repair|restart|requires
+Steam|2.10.91.91|Valve managed|Win10/11|x86 bootstrap|https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe|7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb|registry+PE|signed wizard|Valve setup|if prompted|Windows
+Radmin|2.1.4952.2|vendor managed|Win10/11|x64 driver|https://download.radmin-vpn.com/download/files/Radmin_VPN_2.1.4952.2.exe|717a87141fd703bb58bb730d3282e31055bf4ea9c319177ade9b793974a7d5a4|service+NIC+GUI|signed wizard|vendor wizard|if prompted|Windows
+CS|App10|Steam default|Win10/11|x86|steam://install/10|Steam|ACF+PE|Steam|steam://validate/10|no|Steam
+SteamCMD|bootstrap|Valve managed|Win10/11|x86|https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip|7669b170dee42db8ee2273775ed7dfb2d173bdba1b849f70d2c7b379290bce13|PE|extract|replace|no|Windows
+HLDS|App90|protocol 48|Win10/11|x86|steamcmd app_update 90|Valve|PE+files+A2S|anonymous|validate|no|SteamCMD
+Metamod|1.3.0.149|pinned|Win10/11|x86|https://github.com/rehlds/Metamod-R/releases/download/1.3.0.149/metamod-bin-1.3.0.149.zip|ede7f59c4e0220afe8c02aa348a130cce527f87d36ffdb674e37a501ce57be94|manifest|stage|restore|HLDS|HLDS
+AMXX|1.10.5491|pinned|Win10/11|x86|https://www.amxmodx.org/amxxdrop/1.10/amxmodx-1.10.0-git5491-base-windows.zip|31187b0cfd06ef8b6a39a68fd3bfb0212d4806003d378e315ec41b3ebfe43947|manifest|stage|restore|HLDS|Metamod
+CStrike|1.10.5491|pinned|Win10/11|x86|https://www.amxmodx.org/amxxdrop/1.10/amxmodx-1.10.0-git5491-cstrike-windows.zip|9e0390536d87036c0031e99838c327d5dee8a709f01dc2981e0acb8c06a6d5bd|manifest|stage|restore|HLDS|AMXX
+Friends|0.2.0-rc.2|pinned|Win10/11|Pawn|embedded|embedded|hash+plugin marker|stage|restore|HLDS|CStrike
+.NET|Framework 4.x|4.5|Win10/11|AnyCPU|https://dotnet.microsoft.com/download/dotnet-framework|Windows|Release|OS|Windows Update|if prompted|Windows
+VC++|system|as needed|Win10/11|x86+x64|https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist|Microsoft|registry|Steam prerequisites|Steam validation|if prompted|Windows
+DirectX|system|as needed|Win10/11|x86+x64|https://support.microsoft.com/windows|Microsoft|DLL inventory|OS or Steam|Windows Update|if prompted|Windows

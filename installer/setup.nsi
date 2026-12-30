@@ -3,11 +3,11 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !define APP "CS 1.6 Friends Launcher"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
-Name "${APP} 0.2.0-rc.1"
+Name "${APP} 0.2.0-rc.2"
 OutFile "../dist/CS16-Friends-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
-BrandingText "Friends   /   0.2.0-rc.1"
+BrandingText "Friends   /   0.2.0-rc.2"
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -49,7 +49,7 @@ Section
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.1"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.2"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-Friends.exe$\"'
