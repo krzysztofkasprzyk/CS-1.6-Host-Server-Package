@@ -19,7 +19,7 @@ class WindowsSmoke {
             File.Copy(Path.ChangeExtension(report,"json"),"dist/system-test.json",true);
             var results=new JavaScriptSerializer().Deserialize<SystemTest.Result[]>(File.ReadAllText("dist/system-test.json"));
             foreach(var r in results)Console.WriteLine("{0} | {1} | {2}",r.Status,r.Name,r.Note);
-            return results.Any(r=>r.Status!="PASS"&&!r.Name.StartsWith("Steam i CS")&&!r.Name.StartsWith("Zdalny"))?1:0;
+            return results.Any(r=>r.Status!="PASS"&&!r.Name.StartsWith("Klient CS")&&!r.Name.StartsWith("Zdalny"))?1:0;
         }finally{
             try{SystemTest.Cleanup(Store.Root);}
             catch(IOException){Console.WriteLine("Temporary directory locked. Runner will discard it.");}

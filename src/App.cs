@@ -8,11 +8,9 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.0.3")]
+[assembly:AssemblyVersion("0.2.0.4")]
 
 public partial class App:Form {
-    static Color ink=Color.FromArgb(22,26,27),panel=Color.FromArgb(34,40,41),
-        olive=Color.FromArgb(76,92,62),orange=Color.FromArgb(255,156,62),paper=Color.WhiteSmoke;
     FlowLayoutPanel nav=new FlowLayoutPanel(),body=new FlowLayoutPanel();
     Label status=new Label(),gameStatus=new Label(),live=new Label();
     ComboBox address=new ComboBox(),mode=new ComboBox(),map=new ComboBox(),ip=new ComboBox();
@@ -36,72 +34,27 @@ public partial class App:Form {
         status.Text="Uwaga • "+msg;
         MessageBox.Show(this,msg,"Friends  /  Sprawdź ustawienia",MessageBoxButtons.OK,MessageBoxIcon.Warning);
     }
-    Button Btn(string title,Action click,bool primary=false){
-        var b=new Button{Text=title,FlatStyle=FlatStyle.Flat,Width=U(229),Height=U(44),
-            BackColor=primary?orange:olive,ForeColor=primary?ink:paper,Cursor=Cursors.Hand,
-            Font=new Font(Font,FontStyle.Bold),Margin=new Padding(U(4))};
-        b.FlatAppearance.BorderSize=0;
-        b.Click+=(s,e)=>Safe(click);
-        return b;
-    }
-    void Row(params Control[] controls){
-        foreach(var c in controls){
-            if(!(c is Button)){
-                c.Width=U(229);c.Margin=new Padding(U(4),U(8),U(4),U(8));
-                c.BackColor=panel;c.ForeColor=paper;
-            }
-            body.Controls.Add(c);
-        }
-        body.SetFlowBreak(controls.Last(),true);
-    }
-    void Line(string text,bool heading=false,Label label=null){
-        var l=label??new Label();
-        l.Text=text;l.AutoSize=true;l.MaximumSize=new Size(U(475),0);l.MinimumSize=new Size(U(450),U(22));
-        l.ForeColor=heading?orange:paper;l.Margin=new Padding(U(5),U(10),0,U(5));
-        l.Font=new Font(Font.FontFamily,heading?19:10,heading?FontStyle.Bold:FontStyle.Regular);
-        body.Controls.Add(l);body.SetFlowBreak(l,true);
-    }
-    void Page(string title){
-        var old=body.Controls.Cast<Control>().ToArray();
-        body.Controls.Clear();
-        foreach(var c in old)if(c is Button||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats)c.Dispose();
-        body.AutoScrollPosition=Point.Empty;Line(title,true);
-    }
-    void MenuItemButton(string text,Action open){
-        var b=Btn(text,open);b.Width=U(164);b.BackColor=panel;b.TextAlign=ContentAlignment.MiddleLeft;
-        nav.Controls.Add(b);
-    }
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.3";StartPosition=FormStartPosition.CenterScreen;
-        var area=Screen.PrimaryScreen.WorkingArea;
-        Size=new Size(Math.Min(U(824),area.Width),Math.Min(U(735),area.Height));
-        nav.Dock=DockStyle.Left;nav.Width=U(200);nav.BackColor=panel;nav.Padding=new Padding(U(6));
-        nav.FlowDirection=FlowDirection.TopDown;nav.WrapContents=false;nav.AutoScroll=true;
-        nav.Controls.Add(new Label{Text="◈  FRIENDS   /   16",ForeColor=orange,Width=U(168),Height=U(56),
-            TextAlign=ContentAlignment.MiddleCenter,Font=new Font(Font,FontStyle.Bold)});
-        body.Dock=DockStyle.Fill;body.Padding=new Padding(U(14));body.AutoScroll=true;
-        status.Dock=DockStyle.Bottom;status.Height=U(56);status.BackColor=olive;status.Padding=new Padding(U(10));
-        Controls.Add(body);Controls.Add(nav);Controls.Add(status);
-        MenuItemButton("Start",Home);MenuItemButton("Graj",Join);MenuItemButton("Hostuj serwer",Host);MenuItemButton("Tryby gry",Settings);
-        MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);MenuItemButton("Stan i naprawa",Components);MenuItemButton("Ustawienia",Wizard);MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage);
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.4";StartPosition=FormStartPosition.CenterScreen;
+        Chrome();
         foreach(var c in new[]{ip,map,mode})c.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(Profile.Modes);
         port.Maximum=65535;port.Minimum=1024;slots.Maximum=32;slots.Minimum=2;userid.Maximum=65535;userid.Minimum=1;
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.3   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.4   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
         game=Read("game.txt");
-        if(!Steam.Game(game))Safe(Detect);
-        if(Read("first.txt")==""||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player")){Wizard();try{Install.Storage(false);}catch(Exception e){status.Text=e.Message;}}else if(Read("version.txt")!="0.2.0-rc.3")Health(Install.Ready());else Home();
-        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.3");
-        if(Dependencies.Windows&&Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))
-            Shown+=(s,e)=>BeginInvoke(new Action(()=>Provision(false)));
+        game=GameLibrary.Resolve(game);
+        if(game==null||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))Wizard();
+        else Home();
+        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.4");
+        Shown+=(s,e)=>{LayoutRows();if(game==null)ScanGame(false);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
         timer.Tick+=(s,e)=>Safe(TickServer);timer.Start();
         FormClosed+=(s,e)=>{timer.Stop();timer.Dispose();preview.Dispose();};
@@ -114,52 +67,46 @@ public partial class App:Form {
         };
     }
     string Read(string name){string path=Store.FileAt(name);return File.Exists(path)?File.ReadAllText(path):"";}
-    void Detect(){game=Steam.Detect(Steam.Find());if(game!=null)Store.Write(Store.FileAt("game.txt"),game);}
-    string GameText(){return Steam.Game(game)?"CS 1.6   /   "+game:"Nie znaleziono pełnej instalacji CS 1.6";}
-    void Wizard(){
-        Page("Konfiguracja gry");
-        Intro();Line(GameText(),false,gameStatus);
-        Row(Btn("Tylko gracz",()=>{role.SelectedIndex=1;Provision(false);}),Btn("Niestandardowa",Custom));
-        Row(Btn("Napraw instalację",()=>Health(false)),Btn("Aktywuj klucz CD",()=>Steam.Open("https://store.steampowered.com/account/registerkey")));
-        Line("Jeśli gra jest już na komputerze, możesz przejść dalej lub wskazać katalog biblioteki Steam.");
-        Row(Btn("Mam grę • sprawdź",()=>{Detect();if(Steam.Game(game))Done();else Wizard();},true),
-            Btn("Znajdź automatycznie",()=>{Detect();Wizard();}));
-        Row(Btn("Wskaż folder Half-Life",()=>{
-            using(var d=new FolderBrowserDialog()){
-                if(d.ShowDialog()!=DialogResult.OK)return;
-                if(!Steam.Game(d.SelectedPath))throw new Exception("Wskaż folder zawierający hl.exe i pełny katalog cstrike.");
-                if(!Steam.Games(Steam.Find()).Contains(d.SelectedPath,StringComparer.OrdinalIgnoreCase))throw new Exception("Folder nie jest zarejestrowany w Steam. Dodaj bibliotekę w Steam i zainstaluj App 10. Pliki zachowano.");
-                game=d.SelectedPath;Store.Write(Store.FileAt("game.txt"),game);Wizard();
-            }}),Btn("Zainstaluj przez Steam",()=>{role.SelectedIndex=1;Provision(false);}));
-        Row(Btn("Napraw grę • Steam",()=>Steam.Open("steam://validate/10")),Btn("Tylko serwer",Setup));
-        Line("Steam wymaga logowania i licencji. Weryfikacja może przywrócić zmienione pliki gry. Zachowaj kopię własnych modyfikacji.");
-        Row(Btn("Dalej  →",Done,true),Btn("Sklep Steam",()=>Steam.Open("https://store.steampowered.com/app/10/")));
-    }
+    string GameText(){return GameLibrary.Valid(game)?"Gra   /   "+game:"Nie wybrano folderu gry";}
     void Done(){Store.Write(Store.FileAt("first.txt"),"1");Home();}
     void Home(){
-        Page("Wieczór ze znajomymi");
-        int missing=(Steam.Find()==null?1:0)+(Steam.ValidClient(game)?0:1);
-        Line(missing==0?"GOTOWY DO GRY • pliki klienta obecne":"WYMAGANA NAPRAWA • brakujące elementy: "+missing);
-        foreach(var b in new[]{Btn("GRAJ ZE ZNAJOMYMI",Join,true),Btn("URUCHOM WŁASNY SERWER",Host),Btn("SPRAWDŹ I NAPRAW",Components)}){
-            b.Width=U(445);Row(b);
-        }
-        Line("",false,signal);Line(host.Running?host.Active.Name+"   /   "+host.Active.Mode+"   •   UDP "+host.Active.Port:Install.Ready()?"HLDS zainstalowany":"HLDS do pobrania tylko dla hosta");
-        Line("",false,stats);Line("",false,players);DashboardStatus();
-        if(host.Running)Line(String.Join("   ",Network.Local().Select(x=>x.Split(new char[]{' '})[0]+":"+host.Active.Port)));
-        Line(host.Running?"Oczekiwanie na odpowiedź…":"Profil   /   "+mode.Text+"   •   "+map.Text+"   •   "+slots.Value+" miejsc",false,live);
-        Row(Btn("Uruchom samą grę",()=>Play("","")),Btn("Status sieci",NetworkPage));
-        Line("Pierwszy raz? Wybierz hosta. Pozostali potrzebują tylko gry, adresu i hasła.");
+        Page("Start");
+        Banner("Counter-Strike 1.6","BIBLIOTEKA",true);
+        bool has=GameLibrary.Valid(game);
+        Row(Btn(has?"Graj ze znajomymi":"Wybierz folder gry",has?(Action)Join:Wizard,true),Btn("Hostuj serwer",Host));
+        Section("Twoja rozgrywka");
+        if(host.Running){
+            Line(host.Active.Name+"   /   "+host.Active.Mode+"   •   UDP "+host.Active.Port);
+            Line("",false,signal);Line("Oczekiwanie na odpowiedź…",false,live);
+            Line("",false,players);Line("",false,stats);DashboardStatus();
+        }else Line(mode.Text+"     /     "+map.Text+"     /     "+slots.Value+" miejsc");
+        Row(Btn("Zmień zasady",Settings),Btn("Wybierz mapę",Maps));
+        Section("Narzędzia");
+        Row(Btn("Status sieci",NetworkPage),Btn("Sprawdź i napraw",Components));
     }
     async void Play(string target,string key){
         if(connecting||busy)return;connecting=true;
         try{
-        if(!Steam.Game(game)){Detect();if(!Steam.Game(game)){Wizard();status.Text="Zainstaluj CS przez Steam lub sprawdź pliki.";return;}}
-        CheckGame();
-        if(target!=""){
-            status.Text="Sprawdzanie odpowiedzi UDP…";
-            var reply=await Task.Run(()=>Network.Query(target));reply.Joinable();
-        }
-        if(!IsDisposed){Steam.Play(target,key);status.Text="Przekazano uruchomienie do Steam.";}
+            if(!GameLibrary.Valid(game)){Wizard();status.Text="Wskaż lokalizację gry.";return;}
+            string selected=game;
+            if(target!=""){
+                status.Text="Sprawdzam połączenie z serwerem…";
+                Network.Reply reply=null;
+                try{reply=await Task.Run(()=>Network.Query(target));}
+                catch(Exception e){
+                    if(!(e is SocketException||e is IOException||e is InvalidDataException))throw;
+                    if(IsDisposed||MessageBox.Show(this,"Serwer nie odpowiedział na zapytanie o stan. Spróbować połączyć się bezpośrednio z gry?","Brak potwierdzenia",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                }
+                if(reply!=null)reply.Joinable();
+            }
+            if(IsDisposed||selected!=game)return;
+            bool managed=GameLibrary.Managed(selected);
+            var cmd=GameLibrary.Command(selected,target,key,managed,Steam.Find());
+            if(!managed&&trusted!=cmd.FileName){
+                if(MessageBox.Show(this,"Czy ufasz temu plikowi i chcesz uruchomić grę?\n\n"+cmd.FileName+"\n\nGra może wymagać logowania. Nie uruchamiaj plików z nieznanego źródła.","Lokalna instalacja",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                trusted=cmd.FileName;
+            }
+            Process.Start(cmd);status.Text="Uruchamianie gry…";
         }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;}
     }
     void Remember(string file,string target){
@@ -168,7 +115,7 @@ public partial class App:Form {
     }
     void Join(){
         Page("Dołącz do gry");
-        Line("Adres IPv4:port lub zaproszenie od hosta");
+        Banner("Dołącz do gry","MULTIPLAYER",false);Section("Adres serwera lub zaproszenie");
         string saved=address.Text,savedKey=joinKey.Text;
         address.Items.Clear();
         foreach(string a in (Read("stars")+"\n"+Read("recent")).Split(new char[]{'\n'}).Distinct())if(a!="")address.Items.Add(a);
@@ -177,10 +124,10 @@ public partial class App:Form {
         Row(address,Btn("Wklej zaproszenie",()=>{
             string[] parts=Clipboard.GetText().Trim().Split(new char[]{'|'});
             address.Text=Network.Address(parts[0]).ToString();joinKey.Text=parts.Length==2?parts[1]:"";}));
-        Line("Hasło serwera");Row(joinKey,Btn("Dodaj do ulubionych",()=>{Remember("stars",Network.Address(address.Text).ToString());Join();}));
-        Row(Btn("POŁĄCZ",()=>{string a=Network.Address(address.Text).ToString();Remember("recent",a);Play(a,joinKey.Text);},true),
+        Section("Hasło serwera");Row(joinKey,Btn("Dodaj do ulubionych",()=>{Remember("stars",Network.Address(address.Text).ToString());Join();}));
+        Row(Btn("Połącz",()=>{string a=Network.Address(address.Text).ToString();Remember("recent",a);Play(a,joinKey.Text);},true),
             Btn("Test połączenia",()=>Probe(address.Text)));
-        Row(Btn("Szukaj w LAN",Discover));
+        Row(Btn("Szukaj w LAN",Discover),Btn("Uruchom samą grę",()=>Play("","")));
         Line("Najpierw ulubione, dalej historia. Wyszukiwanie używa UDP "+port.Value+". W VPN użyj adresu od hosta.");
     }
     async void Discover(){
@@ -241,28 +188,34 @@ public partial class App:Form {
     void Setup(){Repair(true,false,false);}
     void Host(){
         Page("Serwer znajomych");
-        Line(host.Running?"Proces HLDS   /   "+host.Active.Mode+"   •   port "+host.Active.Port:
-            Install.Ready()?"Gotowy   /   "+mode.Text+"   •   "+map.Text:"Najpierw pobierz HLDS z serwerów Valve.");
-        Row(Btn("Instaluj / napraw HLDS",Setup),Btn("Profil i port",Settings));
-        Line("Hasło i adres do zaproszenia");
+        Banner(host.Running?"Twój serwer":"Własny serwer",host.Running?host.Active.Map.ToUpperInvariant():map.Text.ToUpperInvariant(),false);
+        if(!host.Running){
+            Line(mode.Text+"   •   "+slots.Value+" miejsc   •   UDP "+port.Value);
+            Row(Btn(Install.Ready()?"Uruchom serwer":"Pobierz HLDS i uruchom",()=>Repair(true,true,false),true),Btn("Zmień ustawienia",Settings));
+        }else{
+            Line("",false,signal);Line("Sprawdzam stan serwera…",false,live);DashboardStatus();
+            Row(Btn("Graj u siebie",()=>Play("127.0.0.1:"+host.Active.Port,host.Secret),true),Btn("Kopiuj zaproszenie",CopyInvite));
+        }
+        Section("Hasło i adres zaproszenia");
         string previous=ip.Text;ip.Items.Clear();ip.Items.AddRange(Network.Local().ToArray());
         if(ip.Items.Count>0)ip.SelectedIndex=Math.Max(0,ip.Items.IndexOf(previous));
         password.ReadOnly=host.Running;
         if(host.Running)password.Text=host.Secret;
         Row(password,ip);
-        Row(Btn(host.Running?"RESTART":"URUCHOM SERWER",()=>Repair(true,true,false),true),Btn("ZATRZYMAJ",()=>{
-            if(busy)return;StopHost(); }));
-        Row(Btn("Kopiuj z hasłem",()=>{
-            if(!host.Running||!responding||ip.Text==""||!Network.Local().Contains(ip.Text))throw new Exception("Uruchom serwer i wybierz kartę.");
-            Clipboard.SetText(ip.Text.Split(new char[]{' '})[0]+":"+host.Active.Port+"|"+host.Secret);
-            status.Text="Zaproszenie zawiera hasło. Wyślij je tylko zaufanym graczom.";
-        }),Btn("Graj u siebie",()=>{
-            if(!host.Running||!responding)throw new Exception("Poczekaj na odpowiedź UDP.");
-            Play("127.0.0.1:"+host.Active.Port,host.Secret);}));
-        Row(restart,Btn("Restart rundy",()=>host.Command("sv_restartround 1")));
-        Line("Administracja w oknie konsoli HLDS. Wpisz tutaj numer userid z listy status.");
-        Row(userid,Btn("Lista w konsoli",()=>host.Command("status")));
-        Row(Btn("Wyrzuć",()=>host.Command("kick #"+userid.Value)),Btn("Ban 30 minut",()=>host.Command("banid 30 #"+userid.Value+" kick")));
+        if(host.Running){
+            Row(Btn("Restart rundy",()=>host.Command("sv_restartround 1")),Btn("Zmień mapę",Maps));
+            Row(Btn("Uruchom ponownie",()=>Repair(true,true,false)),Btn("Zatrzymaj",StopHost));
+        }else{
+            Row(switches["LAN"]);Line("LAN ogranicza grę do sieci lokalnej. Przy grze przez VPN zostaw wyłączone.");
+            Row(Btn("Nowe hasło",()=>{password.Text=Store.Password();status.Text="Wygenerowano nowe hasło."; }),restart);
+            Row(Btn("Sprawdź HLDS",Setup),Btn("Ustawienia sieci",NetworkPage));
+        }
+    }
+    void CopyInvite(){
+        if(!host.Running||ip.Text==""||!Network.Local().Contains(ip.Text))throw new Exception("Wybierz aktywną kartę sieciową.");
+        if(!responding&&MessageBox.Show("Nie potwierdzono odpowiedzi UDP. Skopiować zaproszenie do próby połączenia?","Adres niepotwierdzony",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+        Clipboard.SetText(ip.Text.Split(new char[]{' '})[0]+":"+host.Active.Port+"|"+host.Secret);
+        status.Text="Zaproszenie z hasłem skopiowane. Wyślij je prywatnie.";
     }
     async void TickServer(){
         if(busy||IsDisposed)return;
@@ -283,13 +236,13 @@ public partial class App:Form {
                 var reply=await Task.Run(()=>Network.Query(target));
                 if(run!=generation||IsDisposed||!host.Running)return;
                 responding=reply.Protocol==48;
-                live.Text=reply.ToString();metrics=host.Metrics();DashboardStatus();
+                live.Text=reply.ToString();try{metrics=host.Metrics();}catch(InvalidOperationException){metrics="";}catch(System.ComponentModel.Win32Exception){metrics="";}DashboardStatus();
                 if(!busy)status.Text="HLDS   /   "+reply;
                 string result="Brak graczy";
                 if(reply.Players>0)try{result=await Task.Run(()=>Network.Players(target));}catch(Exception){result="Lista graczy niedostępna";}
                 if(run==generation&&host.Running){roster=result;DashboardStatus();}
             }catch(Exception){
-                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="Brak odpowiedzi UDP. Sprawdź konsolę HLDS.";if(!busy)status.Text=live.Text;}
+                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="HLDS działa. Nie potwierdzono odpowiedzi UDP.";if(!busy)status.Text=live.Text;}
             }
             finally{probing=false;}
         }catch(Exception e){Error(e);}
@@ -305,7 +258,7 @@ public partial class App:Form {
     }
     void HelpPage(){
         Page("Pierwsza rozgrywka");
-        Line("01   Zaloguj się do Steam i zamknij grę przed dołączaniem.");
+        Line("01   Wybierz folder gry. Jeśli używasz Steam, zaloguj się. Zamknij grę przed dołączeniem.");
         Line("02   Poza LAN dołączcie w Radmin VPN do tej samej prywatnej sieci. Hasło VPN ustalcie osobno.");
         Line("03   Host wybiera Instaluj / napraw HLDS, potem URUCHOM SERWER. Po odpowiedzi UDP kopiuje zaproszenie z adresem LAN lub VPN.");
         Line("04   Pozostali wybierają Graj → Wklej zaproszenie → POŁĄCZ. Host wybiera Graj u siebie.");

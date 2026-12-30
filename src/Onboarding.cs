@@ -40,13 +40,6 @@ public partial class App {
             status.Text="Raport HTML i JSON w katalogu Friends16.";Steam.Open(report);
         }catch(Exception e){Error(e);}finally{Busy(false);}
     }
-    void Intro(){
-        Line("Wybierz zakres. Pełna instalacja obejmuje klienta i HLDS. Dodatki są pobierane dopiero po włączeniu efektów lub trybu.");
-        Row(role,useVpn);
-        Line("LAN działa bez VPN. Przy grze przez Internet wszyscy wybierzcie tę samą prywatną sieć. Sterownik Radmin może wymagać zgody administratora.");
-        Row(Btn(File.Exists(Store.FileAt(Pending))?"WZNÓW INSTALACJĘ":"ZAINSTALUJ",()=>Provision(false),true),
-            Btn("Sprawdź komputer",Components));
-    }
     static bool IsStandard(string map){return "de_dust2 de_inferno de_nuke de_train de_aztec de_dust cs_office cs_assault cs_italy".Split(new char[]{' '}).Contains(map);}
     static bool HostRole(int index){return index!=1;}
     async void Provision(bool repair){
@@ -60,8 +53,6 @@ public partial class App {
             var output=Output();
             var p=Current();
             Install.Storage(hosting);
-            if(client&&Steam.Find()!=null&&!Install.Binary(Path.Combine(Steam.Find(),"steam.exe")))throw new Exception("Plik Steam jest zajęty lub uszkodzony. Zakończ aktualizację Steam i ponów próbę.");
-            if(client&&Steam.Find()==null&&await Task.Run(()=>Dependencies.SetupVendor("Steam",output.Report))){Reboot();return;}
             if(vpn&&!Dependencies.HasVpn()){
                 if(MessageBox.Show("Zainstalować Radmin VPN firmy Famatech? Instalator poprosi o akceptację licencji i może wymagać zgody administratora na sterownik sieciowy.","Prywatna sieć znajomych",MessageBoxButtons.YesNo)!=DialogResult.Yes){
                     status.Text="Pominięto VPN. Odznacz opcję Internet, aby kontynuować przez LAN.";return;
@@ -87,12 +78,10 @@ public partial class App {
                     }
                 }
             }
-            if(client){
-                Detect();
-                if(!Steam.ValidClient(game)){
-                    Steam.Open(game==null?"steam://install/10":"steam://validate/10");
-                    Wizard();status.Text="Zaloguj się do Steam i dokończ instalację lub weryfikację gry. Potem kliknij WZNÓW.";return;
-                }
+            if(client&&!GameLibrary.Valid(game)){
+                game=await Task.Run(()=>GameLibrary.Find(game));
+                if(game==null){Wizard();status.Text="Wskaż folder gry lub wybierz instalację przez Steam.";return;}
+                Store.Write(Store.FileAt("game.txt"),game);
             }
             File.Delete(Store.FileAt(Pending));
             Store.Write(Store.FileAt("role.txt"),selected.ToString());
@@ -156,7 +145,7 @@ public partial class App {
         Page("Stan składników");
         Line(Dependencies.Inventory());
         Line(NetworkInterface.GetIsNetworkAvailable()?"Interfejs aktywny. Internet sprawdzany podczas pobierania.":"Brak aktywnego połączenia.");
-        Line("Steam   /   "+(Steam.Find()==null?"brak":"obecny")+"   •   CS 1.6   /   "+(Steam.ValidClient(game)?"pliki obecne":"do sprawdzenia"));
+        Line("Steam (opcjonalny)   /   "+(Steam.Find()==null?"brak":"obecny")+"   •   CS 1.6   /   "+(GameLibrary.Valid(game)?"pliki obecne":"do sprawdzenia"));
         Line("SteamCMD   /   "+(Install.Binary(Install.Cmd)?"wykryty":"brak")+"   •   HLDS   /   "+(Install.Ready()?"wykryty":"brak lub uszkodzony"));
         Line("Metamod, AMXX, plugin   /   "+(Extensions.Ready()?"zgodne pliki":"brak lub niezgodne • opcjonalne"));
         Line("VPN   /   "+(Dependencies.HasVpn()?"wykryty":"opcjonalny")+"   •   Profil   /   "+mode.Text);

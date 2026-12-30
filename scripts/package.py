@@ -160,7 +160,7 @@ for i, (filename, (title, sections)) in enumerate(guides.items(), 1):
     assert y > 45
     pdf.setFont("title", 10)
     pdf.drawString(
-        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.3     •     WYDANIE TESTOWE"
+        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.4     •     WYDANIE TESTOWE"
     )
     pdf.save()
 
@@ -174,7 +174,7 @@ sums = base / "SHA256SUMS.txt"
 sums.write_text(
     "".join(f"{digest(p)}  {p.relative_to(base).as_posix()}\n" for p in files), "utf8"
 )
-archive = dist / "CS16-Friends-v0.2.0-rc.3.zip"
+archive = dist / "CS16-Friends-v0.2.0-rc.4.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
     for p in files + [sums]:
         out.write(p, p.relative_to(base))

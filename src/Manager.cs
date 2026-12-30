@@ -26,13 +26,13 @@ public partial class App {
             var v=rule.Split(new char[]{' '});bool frac=v[0]=="Buy"||v[0]=="Round";
             numbers[v[0]]=new NumericUpDown{Maximum=int.Parse(v[2]),Minimum=decimal.Parse(v[1],System.Globalization.CultureInfo.InvariantCulture),DecimalPlaces=frac?2:0,Increment=frac?0.25m:1};
         }
-        foreach(string item in new[]{"Friendly|Friendly fire","Balance|Wyrównuj drużyny","Voice|Rozmowy głosowe","Spectators|Obserwatorzy"}){
+        foreach(string item in new[]{"Friendly|Friendly fire","Balance|Wyrównuj drużyny","Voice|Rozmowy głosowe","Spectators|Obserwatorzy","LAN|Tylko sieć lokalna (LAN)"}){
             var v=item.Split(new char[]{'|'});switches[v[0]]=new CheckBox{Text=v[1]};
         }
         events.Items.AddRange("Wejście|Start rundy|Koniec rundy|Wygrana CT|Wygrana TT|MVP wg zabójstw|Pierwsza krew|Headshot|Double kill|Triple kill|Multi kill|5 zabójstw|Nóż|Granat|Team kill|Bomba|Rozbrojenie|Koniec mapy".Split(new char[]{'|'}));
         events.SelectedIndex=0;
         mode.SelectionChangeCommitted+=(s,e)=>Safe(()=>{
-            var p=new Profile{Name=serverName.Text,Map=map.Text,Port=(int)port.Value,Slots=(int)slots.Value,Audio=audio.Checked};
+            var p=new Profile{Name=serverName.Text,Map=map.Text,Port=(int)port.Value,Slots=(int)slots.Value,LAN=switches["LAN"].Checked,Audio=audio.Checked};
             p.Defaults(mode.Text);Apply(p);Settings();
         });
         address.TextChanged+=(s,e)=>joinKey.Clear();
@@ -40,13 +40,14 @@ public partial class App {
         DragEnter+=(s,e)=>{if(e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};
         DragDrop+=(s,e)=>Safe(()=>{
             foreach(var path in (string[])e.Data.GetData(DataFormats.FileDrop)){
-                if(Directory.Exists(path)||Path.GetExtension(path).ToLowerInvariant()==".wav"){ImportAudio(path);Music();}
+                if((Directory.Exists(path)&&GameLibrary.Resolve(path)!=null)||Path.GetExtension(path).ToLowerInvariant()==".exe")ChooseGame(path);
+                else if(Directory.Exists(path)||Path.GetExtension(path).ToLowerInvariant()==".wav"){ImportAudio(path);Music();}
                 else ImportMap(path);
             }
         });
     }
     Profile Current(){
-        var p=new Profile{Name=serverName.Text,Map=map.Text,Mode=mode.Text,Port=(int)port.Value,Slots=(int)slots.Value,Audio=audio.Checked};
+        var p=new Profile{Name=serverName.Text,Map=map.Text,Mode=mode.Text,Port=(int)port.Value,Slots=(int)slots.Value,LAN=switches["LAN"].Checked,Audio=audio.Checked};
         foreach(var n in numbers){
             var field=typeof(Profile).GetField(n.Key);
             field.SetValue(p,Convert.ChangeType(n.Value.Value,field.FieldType));
@@ -63,8 +64,8 @@ public partial class App {
     }
     void Custom(){
         Page("Instalacja własna");
-        Line("Wybierz potrzebne składniki. Steam zarządza biblioteką gry. Dane serwera i launchera zapisują się w "+Store.Root);
-        Row(Btn("Klient Steam",()=>Repair(false,false,false)),Btn("Tylko HLDS",Setup));
+        Line("Wybierz potrzebne składniki. Dane serwera i launchera zapisują się w "+Store.Root);
+        Row(Btn("Znajdź grę",()=>Repair(false,false,false)),Btn("Tylko HLDS",Setup));
         Row(Btn("HLDS + dodatki",()=>Repair(true,false,true)),Btn("Sprawdź instalację",()=>Health(true)));
         Line("Folder aplikacji wybierasz w instalatorze. Dodatki są potrzebne tylko do muzyki i trybów testowych.");
     }
@@ -137,18 +138,11 @@ public partial class App {
     }
     void PlayersPage(){
         Page("Gracze");
-        Line("Wyniki A2S_PLAYER. Numery userid do administracji odczytasz w konsoli HLDS po wyborze Listy.");
+        if(!host.Running){Line("Lista pojawi się po uruchomieniu własnego serwera.");Row(Btn("Hostuj serwer",Host,true));return;}
+        Section("Połączeni gracze");
         Line(roster,false,players);
-        Row(Btn("Lista w konsoli",()=>host.Command("status")),userid);
+        Section("Administracja");Line("Otwórz listę w konsoli HLDS i wpisz numer gracza (userid).");Row(Btn("Lista w konsoli",()=>host.Command("status")),userid);
         Row(Btn("Wyrzuć",()=>host.Command("kick #"+userid.Value)),Btn("Ban 30 minut",()=>host.Command("banid 30 #"+userid.Value+" kick")));
-    }
-    void CheckGame(){
-        if(Steam.Find()==null)throw new Exception("Zainstaluj Steam w Ustawieniach i zaloguj się.");
-        if(!Steam.Games(Steam.Find()).Contains(game,StringComparer.OrdinalIgnoreCase)){
-            Detect();if(game==null)throw new Exception("Brak gry zarejestrowanej w Steam. Wybierz instalację App 10 lub aktywuj klucz.");
-        }
-        if(!Install.Binary(Path.Combine(game,"hl.exe"))||!Install.Binary(Path.Combine(game,"cstrike/cl_dlls/client.dll")))
-            throw new Exception("Uszkodzony klient. Wybierz Napraw grę w Steam.");
     }
     void Health(bool hosting){
         Page(hosting?"Kontrola hosta":"Kontrola gracza");
@@ -156,7 +150,7 @@ public partial class App {
         Line("System   /   "+(Environment.OSVersion.Platform==PlatformID.Win32NT&&Environment.Is64BitOperatingSystem?"Windows x64":"Wymagany test Windows 10/11 x64"));
         try{Install.Storage(hosting);Line("Dysk   /   zapis i miejsce OK");}catch(Exception e){Line(e.Message);}
         if(!hosting){
-            try{CheckGame();Line("Steam i pliki gry   /   wykryte. Licencję i wersję potwierdza Steam.");}catch(Exception e){Line(e.Message);}
+            Line(GameText());
             Line("HLDS, SteamCMD i dodatki   /   niewymagane.");
         }else{
             Line("SteamCMD   /   "+(Install.Binary(Install.Cmd)?"wykryty":"brak lub uszkodzony"));
@@ -176,13 +170,7 @@ public partial class App {
     async void Repair(bool hosting,bool launch,bool plugins,bool validate=false){
         if(busy)return;
         try{
-            if(!hosting){
-                if(Steam.Find()==null){role.SelectedIndex=1;Provision(false);return;}
-                Detect();
-                if(game==null){Steam.Open("steam://install/10");return;}
-                try{CheckGame();Done();}catch{Steam.Open("steam://validate/10");}
-                return;
-            }
+            if(!hosting){Wizard();ScanGame(false);return;}
             var p=Current();string secret=password.Text;p.Config(secret);
             if(!launch&&host.Running)throw new Exception("Zatrzymaj HLDS przed naprawą.");
             Install.Storage(true);
@@ -203,7 +191,7 @@ public partial class App {
                 if(host.Active.Port!=p.Port)Network.Free(p.Port);
             }
             Busy(true);generation++;responding=wasRunning=false;roster=metrics="";await Task.Run(()=>{host.Stop();host.Start(p,secret);});
-            wasRunning=true;retries=0;p.Save(profile);Home();status.Text="Uruchamianie HLDS…";
+            wasRunning=true;retries=0;p.Save(profile);Host();status.Text="Uruchamianie HLDS…";
         }catch(Exception e){Error(e);}finally{Busy(false);}
     }
 }

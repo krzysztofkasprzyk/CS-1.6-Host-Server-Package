@@ -3,11 +3,11 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !define APP "CS 1.6 Friends Launcher"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
-Name "${APP} 0.2.0-rc.3"
+Name "${APP} 0.2.0-rc.4"
 OutFile "..\dist\CS16-Friends-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
-BrandingText "Friends   /   0.2.0-rc.3"
+BrandingText "Friends   /   0.2.0-rc.4"
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
@@ -20,12 +20,12 @@ Var Guard
 Function Options
  nsDialogs::Create 1018
  Pop $0
- ${NSD_CreateLabel} 0 0 100% 24u "Wybierz zakres. Po instalacji launcher sprawdzi komputer i pobierze brakujące składniki."
+ ${NSD_CreateLabel} 0 0 100% 24u "Wybierz zakres. Po instalacji wskaż grę lub pozwól aplikacji ją znaleźć. Steam jest opcjonalny."
  Pop $0
  ${NSD_CreateRadioButton} 0 28u 100% 15u "Pełna • gracz i host (zalecana)"
  Pop $ProfileFull
  ${NSD_Check} $ProfileFull
- ${NSD_CreateRadioButton} 0 47u 100% 15u "Gracz • tylko Steam i gra"
+ ${NSD_CreateRadioButton} 0 47u 100% 15u "Gracz • tylko gra"
  Pop $ProfilePlayer
  ${NSD_CreateRadioButton} 0 66u 100% 15u "Host • gracz i HLDS, dodatki na żądanie"
  Pop $ProfileHost
@@ -109,7 +109,7 @@ Section
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.3"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.4"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-Friends.exe$\"'

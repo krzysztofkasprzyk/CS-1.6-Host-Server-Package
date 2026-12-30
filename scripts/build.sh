@@ -1,7 +1,7 @@
 set -eu
 mkdir -p dist
 source scripts/framework.sh
-compile(){ mono "$MONO_PATH/mcs.exe" -noconfig -nostdlib "${refs[@]}" -resource:dependencies.tsv,dependencies.tsv -warnaserror -langversion:5 src/*.cs "$@"; }
+compile(){ mono "$MONO_PATH/mcs.exe" -noconfig -nostdlib "${refs[@]}" -resource:assets/dusk.png,dusk.png -resource:dependencies.tsv,dependencies.tsv -warnaserror -langversion:5 src/*.cs "$@"; }
 compile -resource:plugins/friends.amxx,friends.amxx -target:winexe -win32manifest:installer/app.manifest -out:dist/Friends.exe
 bash scripts/check-api.sh dist/Friends.exe
 if test -f tests/Tests.cs; then

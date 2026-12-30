@@ -17,3 +17,6 @@ RC3 • błąd startowy zgłoszony na Windows dla RC2, usunięto odwołanie w EX
 GitHub • wypchnięto historię i tagi do wskazanego repozytorium po zgodzie na publikację. Pierwszy Windows Runner zaliczył 79 kontroli, NSIS nie rozpoznał ścieżki z ukośnikiem. Poprawiono ścieżki instalatora.
 Windows Server 2025 • 79 kontroli, budowa, instalacja, ponowna instalacja i usunięcie zakończone sukcesem (52767979596). SteamCMD pobrał App 90, lecz test startu nie potwierdził A2S i zablokowany katalog zasłonił wynik. Dodano raport na stdout, ponowienie sprzątania i śledzenie procesu wyłącznie w kopii testowej.
 Windows 52768557168 • App 90 i kontrola plików poprawne, Classic bez zgodnej odpowiedzi w 45 s. Kolejne starty zgłosiły zajęty port, crashhandler.dll zablokowany przy sprzątaniu. Kolejny krok: obserwacja zwykłego uruchomienia Classic u gracza oraz rozdzielenie diagnozy A2S i własności procesu potomnego.
+
+## RC4 — lokalny klient
+Wybór gry poza biblioteką Steam, osobna zgoda na instalację Steam, nowy interfejs i opcjonalny LAN. 102 kontrole Mono. Potrzebny test rzeczywistej kopii gry i drugiego klienta.

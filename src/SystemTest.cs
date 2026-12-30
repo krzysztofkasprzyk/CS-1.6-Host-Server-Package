@@ -64,7 +64,10 @@ static class SystemTest {
         };
         Action<string,string> skip=(name,reason)=>rows.Add(new Result{Name=name,Status="BLOCKED",Note=reason});
         bool platform=check("Windows 10/11 x64",()=>Require(Dependencies.Supported()));
-        check("Steam i CS 1.6",()=>Require(Steam.ValidClient(Steam.Detect(Steam.Find()))));
+        string remembered=Store.FileAt("game.txt");
+        var client=GameLibrary.Find(File.Exists(remembered)?File.ReadAllText(remembered):null);
+        if(client==null)skip("Klient CS 1.6","Wskaż folder gry w Ustawieniach. Serwer można testować osobno.");
+        else check("Klient CS 1.6",()=>Require(GameLibrary.Valid(client)));
         check("SteamCMD • nagłówek PE",()=>Require(Install.Binary(Install.Cmd)));
         bool ready=check("HLDS • pliki",()=>Require(Install.Ready()));
         bool mods=Extensions.Ready();

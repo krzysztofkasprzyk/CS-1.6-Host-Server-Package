@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot\.."
 New-Item -ItemType Directory dist -Force | Out-Null
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$flags = @('/r:System.ServiceProcess.dll','/resource:dependencies.tsv,dependencies.tsv','/resource:plugins/friends.amxx,friends.amxx','/nologo','/warnaserror','/codepage:65001','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll')
+$flags = @('/resource:assets/dusk.png,dusk.png','/r:System.ServiceProcess.dll','/resource:dependencies.tsv,dependencies.tsv','/resource:plugins/friends.amxx,friends.amxx','/nologo','/warnaserror','/codepage:65001','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll')
 & $csc @flags /target:winexe /win32manifest:installer/app.manifest /out:dist/Friends.exe 'src\*.cs'
 if ($LASTEXITCODE) {throw 'Build failed'}
 & $csc @flags /main:Tests /out:dist/Tests.exe 'src\*.cs' 'tests\*.cs'
