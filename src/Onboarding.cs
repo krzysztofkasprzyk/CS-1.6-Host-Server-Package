@@ -81,7 +81,7 @@ public partial class App {
             if(client&&!GameLibrary.Valid(game)){
                 game=await Task.Run(()=>GameLibrary.Find(game));
                 if(game==null){Wizard();status.Text="Wskaż folder gry lub wybierz instalację przez Steam.";return;}
-                Store.Write(Store.FileAt("game.txt"),game);
+                chosen=GameLibrary.Executable(game);Store.Write(Store.FileAt("game.txt"),chosen);
             }
             File.Delete(Store.FileAt(Pending));
             Store.Write(Store.FileAt("role.txt"),selected.ToString());

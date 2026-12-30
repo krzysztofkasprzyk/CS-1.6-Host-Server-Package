@@ -13,6 +13,15 @@ static class GameLibrary {
             if(Install.Binary(Path.Combine(folder,file)))return Path.Combine(folder,file);
         return null;
     }
+    public static string Preferred(string folder,string path){
+        if(!String.IsNullOrEmpty(folder)&&!String.IsNullOrEmpty(path)){
+            foreach(string name in new[]{"hl.exe","cstrike.exe"}){
+                string candidate=Path.Combine(folder,name);
+                if(String.Equals(candidate,path,StringComparison.OrdinalIgnoreCase)&&Install.Binary(candidate))return candidate;
+            }
+        }
+        return Executable(folder);
+    }
     public static bool Valid(string folder){
         return !String.IsNullOrWhiteSpace(folder)&&Steam.Complete(folder,"cstrike/liblist.gam")&&
             Install.Binary(Path.Combine(folder,"cstrike/cl_dlls/client.dll"))&&Executable(folder)!=null;
@@ -86,9 +95,11 @@ static class GameLibrary {
         try{return Steam.Games(Steam.Find()).Any(x=>String.Equals(Path.GetFullPath(x),Path.GetFullPath(game),StringComparison.OrdinalIgnoreCase));}
         catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
     }
-    public static ProcessStartInfo Command(string folder,string target,string secret,bool managed,string steam){
+    public static ProcessStartInfo Command(string folder,string target,string secret,bool managed,string steam,string chosen=null){
         if(!Valid(folder))throw new Exception("Wybierz folder z grą w Ustawieniach.");
-        string exe=Executable(folder),args=Path.GetFileName(exe).Equals("hl.exe",StringComparison.OrdinalIgnoreCase)?"-game cstrike":"";
+        string exe=Preferred(folder,chosen);
+        if(!managed&&chosen!=null&&chosen!=exe)throw new Exception("Wybrany plik gry jest niedostępny. Wskaż go ponownie.");
+        string args=Path.GetFileName(exe).Equals("hl.exe",StringComparison.OrdinalIgnoreCase)?"-game cstrike":"";
         if(managed){
             if(String.IsNullOrEmpty(steam)||!Install.Binary(Path.Combine(steam,"steam.exe")))throw new Exception("Sprawdź instalację Steam.");
             exe=Path.Combine(steam,"steam.exe");args="-applaunch 10";

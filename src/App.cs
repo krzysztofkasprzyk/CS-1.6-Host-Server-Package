@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.0.4")]
+[assembly:AssemblyVersion("0.2.0.5")]
 
 public partial class App:Form {
     FlowLayoutPanel nav=new FlowLayoutPanel(),body=new FlowLayoutPanel();
@@ -37,7 +37,7 @@ public partial class App:Form {
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.4";StartPosition=FormStartPosition.CenterScreen;
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.5";StartPosition=FormStartPosition.CenterScreen;
         Chrome();
         foreach(var c in new[]{ip,map,mode})c.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(Profile.Modes);
@@ -45,15 +45,15 @@ public partial class App:Form {
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.4   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.5   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
         game=Read("game.txt");
-        game=GameLibrary.Resolve(game);
+        var savedGame=game;game=GameLibrary.Resolve(game);chosen=GameLibrary.Preferred(game,savedGame);
         if(game==null||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))Wizard();
         else Home();
-        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.4");
+        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.5");
         Shown+=(s,e)=>{LayoutRows();if(game==null)ScanGame(false);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
         timer.Tick+=(s,e)=>Safe(TickServer);timer.Start();
@@ -88,7 +88,7 @@ public partial class App:Form {
         if(connecting||busy)return;connecting=true;
         try{
             if(!GameLibrary.Valid(game)){Wizard();status.Text="Wskaż lokalizację gry.";return;}
-            string selected=game;
+            string selected=game;int revision=selection;
             if(target!=""){
                 status.Text="Sprawdzam połączenie z serwerem…";
                 Network.Reply reply=null;
@@ -99,14 +99,14 @@ public partial class App:Form {
                 }
                 if(reply!=null)reply.Joinable();
             }
-            if(IsDisposed||selected!=game)return;
+            if(IsDisposed||selected!=game||revision!=selection)return;
             bool managed=GameLibrary.Managed(selected);
-            var cmd=GameLibrary.Command(selected,target,key,managed,Steam.Find());
+            var cmd=GameLibrary.Command(selected,target,key,managed,Steam.Find(),chosen);
             if(!managed&&trusted!=cmd.FileName){
                 if(MessageBox.Show(this,"Czy ufasz temu plikowi i chcesz uruchomić grę?\n\n"+cmd.FileName+"\n\nGra może wymagać logowania. Nie uruchamiaj plików z nieznanego źródła.","Lokalna instalacja",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 trusted=cmd.FileName;
             }
-            Process.Start(cmd);status.Text="Uruchamianie gry…";
+            await LaunchClient(cmd,managed);
         }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;}
     }
     void Remember(string file,string target){
@@ -237,12 +237,12 @@ public partial class App:Form {
                 if(run!=generation||IsDisposed||!host.Running)return;
                 responding=reply.Protocol==48;
                 live.Text=reply.ToString();try{metrics=host.Metrics();}catch(InvalidOperationException){metrics="";}catch(System.ComponentModel.Win32Exception){metrics="";}DashboardStatus();
-                if(!busy)status.Text="HLDS   /   "+reply;
+                if(!busy&&!connecting)status.Text="HLDS   /   "+reply;
                 string result="Brak graczy";
                 if(reply.Players>0)try{result=await Task.Run(()=>Network.Players(target));}catch(Exception){result="Lista graczy niedostępna";}
                 if(run==generation&&host.Running){roster=result;DashboardStatus();}
             }catch(Exception){
-                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="HLDS działa. Nie potwierdzono odpowiedzi UDP.";if(!busy)status.Text=live.Text;}
+                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="HLDS działa. Nie potwierdzono odpowiedzi UDP.";if(!busy&&!connecting)status.Text=live.Text;}
             }
             finally{probing=false;}
         }catch(Exception e){Error(e);}

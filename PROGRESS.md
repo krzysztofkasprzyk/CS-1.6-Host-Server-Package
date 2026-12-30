@@ -23,3 +23,6 @@ Wybór gry poza biblioteką Steam, osobna zgoda na instalację Steam, nowy inter
 Pierwszy przebieg Windows ujawnił mieszane separatory w oczekiwanej ścieżce testu. Poprawiono fixture na Path.Combine.
 
 [Windows Server 2025 • RC4](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52774698807) • 88 kontroli PASS, cicha instalacja, porównanie pliku, ponowna instalacja i usuwanie PASS. Bez dodatkowych testów zależnych od cache. Instalator na Dysku powstał w Linux/Mono z tego samego kodu i przeszedł porównanie wypakowanego pliku. Próba na Windows 10/11 nadal potrzebna.
+
+## RC5
+Ręczny wybór dokładnego EXE i wykrywanie zakończenia procesu lub braku okna. Wysokość pól wyboru zależna od tekstu i DPI. 108 kontroli z cache na Mono. Do sprawdzenia na komputerze zgłaszającego.

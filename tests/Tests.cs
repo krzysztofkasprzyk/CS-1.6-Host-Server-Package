@@ -44,7 +44,19 @@ class Tests {
             Reject(()=>GameLibrary.Command(local,"127.0.0.1","bad;quit",false,null),"reject injected command");
             File.Move(exe,Path.Combine(local,"cstrike.exe"));
             Check(GameLibrary.Command(local,"","",false,null).Arguments=="","standalone cstrike executable");
+            File.Copy(typeof(Tests).Assembly.Location,exe);
+            string alt=Path.Combine(local,"cstrike.exe");
+            Check(GameLibrary.Command(local,"","",false,null,alt).FileName==alt,"respect explicit cstrike.exe when both exist");
+            Reject(()=>GameLibrary.Command(local,"","",false,null,Path.Combine(local,"other.exe")),"reject unknown executable");
+            File.Delete(alt);
+            Reject(()=>GameLibrary.Command(local,"","",false,null,alt),"do not silently switch missing client");
             Directory.Delete(local,true);
+            var childInfo=Dependencies.Windows?new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"cmd.exe"),"/d /c exit 7"):new System.Diagnostics.ProcessStartInfo("/bin/sh","-c \"exit 7\"");
+            childInfo.UseShellExecute=false;childInfo.CreateNoWindow=true;
+            using(var child=System.Diagnostics.Process.Start(childInfo)){
+                Check(child.WaitForExit(5000)&&App.InspectClient(child,false).Contains("00000007"),"report early process exit");
+            }
+            Check(App.ClientState(false,false)==null&&App.ClientState(false,true).Contains("20")&&App.ClientState(true,true)=="","bounded window observation");
             string file=Store.FileAt("profile.json");
             var p=new Profile();string key=Store.Password();
             Check(new Profile{LAN=true}.Config(key).Contains("sv_lan 1")&&p.Config(key).Contains("sv_lan 0"),"LAN opt in");
@@ -196,6 +208,9 @@ class Tests {
                 }
                 Check(buttons.Count==12,"navigation smoke");
                 var page=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill);
+                buttons.First(x=>x.Text=="Hostuj serwer").PerformClick();
+                var options=page.Controls.OfType<CheckBox>().ToList();
+                Check(options.Count>=2&&options.All(x=>x.Height>=x.Font.Height+6),"host checkbox height at current DPI");
                 buttons.First(x=>x.Text=="Start").PerformClick();
                 Check(page.Controls.OfType<Button>().Count(x=>x.Text=="Wybierz folder gry"||x.Text=="Hostuj serwer"||x.Text=="Sprawdź i napraw"||x.Text=="Graj ze znajomymi")==3,"three main actions");
                 page.Controls.OfType<Button>().First(x=>x.Text=="Sprawdź i napraw").PerformClick();

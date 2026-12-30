@@ -55,7 +55,7 @@ public partial class App {
                 g.Restore(state);
             }
             var rect=menu?new Rectangle(x,0,Width-x-3,Height):ClientRectangle;
-            TextRenderer.DrawText(g,Text,Font,rect,color,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|(menu?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter));
+            TextRenderer.DrawText(g,Text,Font,rect,color,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|(menu?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter|TextFormatFlags.WordBreak));
         }
     }
     Button Btn(string title,Action click,bool primary=false){
@@ -70,7 +70,15 @@ public partial class App {
         body.SuspendLayout();
         foreach(Control item in body.Controls){
             if(item is Label){item.MinimumSize=new Size(mainWidth,0);item.MaximumSize=new Size(mainWidth,0);}
-            else item.Width=(item.Tag as string)=="pair"&&mainWidth>=U(414)?(mainWidth-U(10))/2:mainWidth;
+            else{
+                item.Width=(item.Tag as string)=="pair"&&mainWidth>=U(490)?(mainWidth-U(10))/2:mainWidth;
+                if(item is CheckBox || item is ActionButton){
+                    int reserve=U(item is CheckBox?38:24);
+                    var size=TextRenderer.MeasureText(item.Text,item.Font,new Size(Math.Max(1,item.Width-reserve),Int32.MaxValue),TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
+                    item.Height=Math.Max(U(item is CheckBox?34:44),size.Height+U(14));
+                }
+                if(item is PictureBox)item.Height=Math.Min(U(180),Math.Max(U(110),item.Width/4));
+            }
         }
         body.ResumeLayout();
     }
@@ -79,6 +87,7 @@ public partial class App {
             c.Tag=controls.Length>1?"pair":"wide";
             if(!(c is Button)){
                 c.Margin=new Padding(U(5),U(10),U(5),U(10));
+                if(c is CheckBox){c.AutoSize=false;((CheckBox)c).UseMnemonic=false;}
                 c.BackColor=c is CheckBox?ink:olive;c.ForeColor=paper;
                 if(c is ComboBox)((ComboBox)c).FlatStyle=FlatStyle.Flat;
                 if(c is TextBox)((TextBox)c).BorderStyle=BorderStyle.FixedSingle;
@@ -141,9 +150,9 @@ public partial class App {
     }
     void Chrome(){
         var area=Screen.PrimaryScreen.WorkingArea;
-        Size=new Size(Math.Min(U(1040),area.Width),Math.Min(U(746),area.Height));
+        Size=new Size(Math.Min(U(1040),area.Width-16),Math.Min(U(746),area.Height-16));
         MinimumSize=new Size(Math.Min(area.Width,U(620)),Math.Min(area.Height,U(420)));
-        nav.Dock=DockStyle.Left;nav.Width=U(222);nav.BackColor=panel;nav.Padding=new Padding(U(12),U(8),0,U(8));
+        nav.Dock=DockStyle.Left;nav.Width=U(198);nav.BackColor=panel;nav.Padding=new Padding(U(12),U(8),0,U(8));
         nav.FlowDirection=FlowDirection.TopDown;nav.WrapContents=false;nav.AutoScroll=true;
         var logo=new PictureBox{Width=U(180),Height=U(57),Margin=Padding.Empty};
         logo.Paint+=(o,e)=>{
@@ -157,12 +166,12 @@ public partial class App {
             }
         };
         nav.Controls.Add(logo);
-        body.Dock=DockStyle.Fill;body.Padding=new Padding(U(24),U(18),U(8),U(22));body.AutoScroll=true;
+        body.Dock=DockStyle.Fill;body.Padding=new Padding(U(14),U(10),U(4),U(16));body.AutoScroll=true;
         status.Dock=DockStyle.Bottom;status.Height=U(43);status.BackColor=Color.FromArgb(12,16,21);status.ForeColor=muted;status.Font=new Font(Font.FontFamily,9);status.Padding=new Padding(U(22),0,U(12),0);status.TextAlign=ContentAlignment.MiddleLeft;status.AutoEllipsis=true;
         Controls.Add(body);Controls.Add(nav);Controls.Add(status);
         NavGroup("ROZGRYWKA");MenuItemButton("Start",Home);MenuItemButton("Graj",Join,"Dołącz do gry");MenuItemButton("Hostuj serwer",Host,"Serwer znajomych");
         NavGroup("SERWER");MenuItemButton("Tryby gry",Settings,"Profil serwera");MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);
         NavGroup("APLIKACJA");MenuItemButton("Stan i naprawa",Components,"Stan składników");MenuItemButton("Ustawienia",Wizard,"Twoja gra");MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage,"Pierwsza rozgrywka");
-        Resize+=(s,e)=>LayoutRows();FormClosed+=(s,e)=>art.Dispose();
+        body.ClientSizeChanged+=(s,e)=>LayoutRows();FormClosed+=(s,e)=>art.Dispose();
     }
 }

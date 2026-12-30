@@ -7,12 +7,18 @@ using System.Windows.Forms;
 public partial class App {
     bool searching;
     int selection;
-    string trusted;
+    string trusted,chosen;
     void ChooseGame(string path){
         var selected=GameLibrary.Resolve(path);
         if(selected==null)throw new Exception("Nie znaleziono gry. Wybierz folder z hl.exe lub cstrike.exe i katalogiem cstrike zawierającym liblist.gam oraz cl_dlls/client.dll.");
-        selection++;trusted=null;game=selected;Store.Write(Store.FileAt("game.txt"),game);
+        if(File.Exists(path)&&!String.Equals(path,GameLibrary.Preferred(selected,path),StringComparison.OrdinalIgnoreCase))
+            throw new Exception("Wybierz hl.exe lub cstrike.exe z folderu zainstalowanej gry.");
+        selection++;trusted=null;game=selected;chosen=GameLibrary.Preferred(game,path);Store.Write(Store.FileAt("game.txt"),chosen);
         status.Text="Zapisano lokalizację gry.";Wizard();
+    }
+    void BrowseExe(){
+        using(var d=new OpenFileDialog{Title="Wybierz plik uruchamiający grę",Filter="Counter-Strike|hl.exe;cstrike.exe",InitialDirectory=game??"",RestoreDirectory=true})
+            if(d.ShowDialog(this)==DialogResult.OK)ChooseGame(d.FileName);
     }
     void BrowseGame(){
         using(var d=new FolderBrowserDialog{Description="Wybierz folder Counter-Strike 1.6 lub katalog cstrike",ShowNewFolderButton=false})
@@ -27,7 +33,7 @@ public partial class App {
             var found=await Task.Run(()=>GameLibrary.Find(saved));
             if(IsDisposed||version!=selection)return;
             if(found!=null){
-                game=found;Store.Write(Store.FileAt("game.txt"),game);
+                game=found;chosen=GameLibrary.Executable(game);Store.Write(Store.FileAt("game.txt"),chosen);
                 status.Text="Znaleziono Counter-Strike 1.6";
             }else status.Text="Nie znaleziono gry. Wskaż jej folder lub wybierz instalację.";
             if(gameStatus.Parent==body)Wizard();
@@ -55,14 +61,15 @@ public partial class App {
         Page("Twoja gra");
         bool valid=GameLibrary.Valid(game);
         Banner(valid?"Counter-Strike 1.6":"Wybierz grę",valid?"GRA ZNALEZIONA":"KONFIGURACJA",false);
-        Line(valid?game:"Wskaż folder gry, także spoza biblioteki Steam. Możesz też przeciągnąć tutaj folder lub plik hl.exe.",false,gameStatus);
-        Row(Btn("Wskaż folder",BrowseGame,!valid),Btn("Szukaj ponownie",()=>ScanGame(true)));
+        Line(valid?(GameLibrary.Managed(game)?"Steam • "+game:chosen):"Wskaż folder gry, także spoza biblioteki Steam. Możesz też przeciągnąć tutaj folder lub plik hl.exe.",false,gameStatus);
+        Row(Btn("Wskaż folder",BrowseGame,!valid),Btn("Wskaż plik EXE",BrowseExe));
         if(!valid)Row(Btn("Instalacja przez Steam",OfferSteam),Btn("Pomiń i otwórz start",Done));
         else{
             Row(Btn("Przejdź do gry",Done,true),Btn("Uruchom grę",()=>Play("","")));
             if(GameLibrary.Managed(game))Row(Btn("Sprawdź pliki w Steam",()=>Steam.Open("steam://validate/10")));
             else Line("Kopia lokalna. Gra może wymagać własnego logowania. Zgodność z serwerem zależy od wersji i licencji.");
         }
+        Row(Btn("Szukaj ponownie",()=>ScanGame(true)));
         Section("Składniki dodatkowe");
         Row(role,useVpn);
         Row(Btn("Zastosuj wybór",()=>Provision(false)),Btn("Sprawdź składniki",Components));
