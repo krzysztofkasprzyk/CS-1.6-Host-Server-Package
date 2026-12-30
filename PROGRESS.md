@@ -30,3 +30,5 @@ Windows Server 2025 • 94 PASS i cykl instalacji PASS. Wydanie testowe RC5.
 
 ## RC6
 Zgłoszenie startu klienta po ręcznym wskazaniu EXE. Awaria HLDS podczas inicjalizacji Steam. Dodano sprawdzenie poprzedniego procesu, wybór portu pomocniczego, obsługę wczesnej awarii i naprawę przez SteamCMD.
+Kontrola nagłówków ośmiu bibliotek Valve z listy plików App 90 oraz testy regresji. 114 PASS Mono. Próba HLDS w trakcie prac nie potwierdziła A2S_INFO.
+Windows Server 2025 • 100 PASS oraz cykl instalacji PASS.

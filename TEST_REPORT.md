@@ -1,3 +1,11 @@
+# RC6
+
+[Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52779419039) • 100 PASS, instalacja, ponowna instalacja i usuwanie PASS.
+
+[Próba HLDS na Windows w trakcie prac](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52778570589) • 9 PASS, 1 FAIL, 5 BLOCKED w raporcie serwera. SteamCMD zainstalował App 90. Classic nie odpowiedział na A2S_INFO przez 45 s pomimo nasłuchu UDP. Nie znaleziono komunikatu Unable to initialize Steam w qconsole.log. Próba diagnostyczna na kopii lokalnej z LAN, bez -nomaster. W wydaniu przywrócono -nomaster również dla testu i dodano wybór -sport. Pełny test wydania na komputerze gracza pozostaje wymagany.
+
+114 PASS w Mono z cache. Testy obejmują zmianę zajętego portu pomocniczego i wykrycie brakującego lub uciętego steamclient.dll. Sprawdzenie nagłówków PE nie zastępuje walidacji przez SteamCMD. EXE na Dysku zbudowano lokalnie z referencjami .NET Framework i porównano po wypakowaniu z instalatora.
+
 # RC5
 
 [Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52777316998) 94 PASS, instalacja, ponowna instalacja i usuwanie PASS. Mono 108 PASS z cache. Test kontrolowanego procesu z kodem 7, symulacja limitu czasu i wybór spośród dwóch plików PE. Kontrola wysokości pól i osobny podgląd w Mono z wymuszonym powiększeniem. Rzeczywisty klient, jego okno, Windows 10/11 przy wysokim DPI i połączenie z grą wymagają testów. Instalator na Dysku skompilowano w Mono i porównano jego zawartość z wynikiem kompilacji.
