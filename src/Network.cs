@@ -26,6 +26,13 @@ static class Network {
                     yield return u.Address+"   /   "+n.Name;
         }
     }
+    public static int Available(int port){
+        for(int i=0;i<16;i++){
+            int candidate=1024+(port-1024+i)%64512;
+            try{Free(candidate);return candidate;}catch(SocketException){}
+        }
+        throw new Exception("Nie znaleziono wolnego portu UDP. Wybierz inny w Trybach gry.");
+    }
     public static void Free(int port){
         using(var s=new UdpClient(AddressFamily.InterNetwork)){
             s.ExclusiveAddressUse=true;
@@ -40,7 +47,7 @@ static class Network {
         return Encoding.UTF8.GetString(b.ToArray());
     }
     public class Reply{
-        public int Players,Capacity,Protocol;
+        public int Players,Capacity,Protocol,Password=-1;
         public string Name,Map;
         public long Ping;
         public override string ToString(){return Map+"   •   "+Players+" / "+Capacity+" graczy   •   "+Ping+" ms";}
@@ -60,6 +67,8 @@ static class Network {
             Field(r);if(type==73)r.ReadUInt16();
             reply.Map=map;reply.Players=r.ReadByte();reply.Capacity=r.ReadByte();
             if(type==109)reply.Protocol=r.ReadByte();
+            int skip=type==73?3:2;
+            if(r.BaseStream.Length-r.BaseStream.Position>=skip+1){r.ReadBytes(skip);reply.Password=r.ReadByte();}
             if(reply.Capacity<1||reply.Capacity>32||reply.Players>reply.Capacity)throw new InvalidDataException();
             return reply;
         }

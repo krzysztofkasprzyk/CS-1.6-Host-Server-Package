@@ -106,6 +106,62 @@ class Tests {
                 Extensions.Install(Console.WriteLine);
                 Check(Extensions.Ready(),"repair plugin");
             }
+            Check(Dependencies.Items.Count==12&&Dependencies.Items.Values.All(x=>x.Length==12),"dependency schema");
+            Check(Extensions.MaxDownload>=55000000,"Radmin allowed download size");
+            Check(Install.Space(false)<Install.Space(true),"player vs host space");
+            Reject(()=>Extensions.Download("http://localhost/test","",Store.FileAt("test"),x=>{}),"reject insecure origin");
+            Check(Dependencies.Items["Radmin"][5].StartsWith("https://download.radmin-vpn.com/"),"VPN vendor");
+            string vendor=Environment.GetEnvironmentVariable("FRIENDS_VENDOR");
+            if(!String.IsNullOrEmpty(vendor)){
+                foreach(string id in new[]{"Radmin","Steam","SteamCMD"}){
+                    var dep=Dependencies.Items[id];
+                    string path=Path.Combine(vendor,Path.GetFileName(dep[5]));
+                    Check(Extensions.Hash(path)==dep[6],id+" bootstrap SHA");
+                    if(id!="SteamCMD")Check(Install.Binary(path),id+" actual PE");
+                    Extensions.Download(dep[5],dep[6],path,x=>{throw new Exception("unexpected download");});
+                    Check(true,id+" verified cache reuse");
+                }
+            }
+            File.WriteAllBytes(file,new byte[]{0xff,0x81,0x7b});
+            Reject(()=>Profile.Read(file),"invalid encoding");
+            new Profile{Port=27030}.Save(file+".bak");
+            Check(Profile.LoadOrRecover(file).Port==27030&&Profile.Read(file).Port==27030,"restore config");
+            Check(Directory.GetFiles(root,"profile.json.damaged-*").Length==1,"preserve corrupt original");
+            Fixture(file,"");Reject(()=>Profile.Read(file),"empty profile");
+            Check(Profile.LoadOrRecover(file).Port==27030,"recover empty config");
+            using(var owner=new UdpClient(new IPEndPoint(IPAddress.Any,0))){
+                int occupied=((IPEndPoint)owner.Client.LocalEndPoint).Port;
+                Check(Network.Available(occupied)!=occupied,"UDP fallback");
+            }
+            int free=Network.Available(27099);Check(Network.Available(free)==free,"free port preserved");
+            var valid=new Network.Reply{Name="Friends",Protocol=48,Capacity=10,Password=1,Map="de_dust2"};
+            Check(SystemTest.Matches(valid,new Profile()),"runner accepts matching response");
+            valid.Password=0;Check(!SystemTest.Matches(valid,new Profile()),"reject unprotected instance");
+            valid.Password=1;valid.Map="de_train";Check(!SystemTest.Matches(valid,new Profile()),"reject wrong map");
+            var wire=new byte[]{255,255,255,255,73,48}.Concat(Encoding.ASCII.GetBytes("Friends\0de_dust2\0cstrike\0CS\0")).Concat(new byte[]{10,0,0,10,0,100,119,1,1}).ToArray();
+            Check(SystemTest.Matches(Network.Parse(wire),new Profile()),"A2S password field");
+            if(!String.IsNullOrEmpty(cache)){
+                Directory.Move(Extensions.Addons,Store.FileAt("addons-pending"));
+                Extensions.Recover();
+                Check(Extensions.Ready(),"recover interrupted addons move");
+                string dll=Path.Combine(Extensions.Addons,"amxmodx/modules/fun_amxx.dll");
+                File.AppendAllText(dll,"changed");Check(!Extensions.Ready(),"modified plugin dependency");
+                Extensions.Install(x=>{});
+                Check(Extensions.Ready(),"repair changed dependency");
+            }
+            string original=Store.Server;
+            Store.TestServer=Path.Combine(root,"testserver");
+            Check(Task.Run(()=>Store.Server).Result==original&&Store.Server!=original,"test path isolation");
+            Store.TestServer=null;
+            string report=SystemTest.Run(x=>{});
+            string json=File.ReadAllText(Path.ChangeExtension(report,"json"));
+            Check(File.Exists(report)&&json.Contains("BLOCKED")&&json.Contains("FAIL"),"HTML JSON missing server");
+            Check(!json.Contains(root)&&!json.Contains(key),"diagnostic privacy");
+            Check(Profile.Read(file).Port==27030,"runner preserves configuration");
+            foreach(string m in Profile.Modes){
+                var settings=new Profile();settings.Defaults(m);
+                Check(Extensions.Needed(settings)==(Array.IndexOf(Profile.Modes,m)>=4)&&settings.Config(key).Contains("sv_lan 0"),"mode "+m);
+            }
             File.Delete(file);
             using(var app=new App()){
                 app.Show();Application.DoEvents();

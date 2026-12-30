@@ -1,0 +1,105 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Collections.Generic;
+
+static class SystemTest {
+    public class Result {
+        public string Name,Status,Note;
+    }
+    static void Copy(string from,string to){
+        Directory.CreateDirectory(to);
+        foreach(var f in new DirectoryInfo(from).EnumerateFileSystemInfos()){
+            if((f.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Nie kopiujemy dowiązań.");
+            if(f.Name.Equals("logs",StringComparison.OrdinalIgnoreCase)||f.Name.StartsWith("friends",StringComparison.OrdinalIgnoreCase)&&f.Name!="friends.amxx"&&f.Name!="friends.sha256"&&f.Name!="friends")continue;
+            string dest=Path.Combine(to,f.Name);
+            if(f is DirectoryInfo)Copy(f.FullName,dest);
+            else{File.Copy(f.FullName,dest);File.SetAttributes(dest,FileAttributes.Normal);}
+        }
+    }
+    public static bool Matches(Network.Reply r,Profile p){
+        return r.Protocol==48&&r.Capacity==p.Slots&&r.Name==p.Name&&r.Map==p.Map&&r.Password==1;
+    }
+    static Network.Reply Wait(Server host,Profile p){
+        var watch=System.Diagnostics.Stopwatch.StartNew();
+        while(watch.Elapsed.TotalSeconds<45&&host.Running){
+            try{
+                var reply=Network.Query("127.0.0.1:"+p.Port);
+                if(Matches(reply,p))return reply;
+            }catch(SocketException){}catch(IOException){}
+            Thread.Sleep(500);
+        }
+        throw new Exception("Brak zgodnej odpowiedzi HLDS w ciągu 45 s.");
+    }
+    static void Require(bool ok){if(!ok)throw new InvalidDataException();}
+    public static string Run(Action<string> progress){
+        var rows=new List<Result>();
+        Func<string,Action,bool> check=(name,action)=>{
+            progress(name);
+            var row=new Result{Name=name,Status="PASS",Note=""};rows.Add(row);
+            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e.GetType().Name;return false;}
+        };
+        Action<string,string> skip=(name,reason)=>rows.Add(new Result{Name=name,Status="BLOCKED",Note=reason});
+        bool platform=check("Windows 10/11 x64",()=>Require(Dependencies.Supported()));
+        check("Steam i CS 1.6",()=>Require(Steam.ValidClient(Steam.Detect(Steam.Find()))));
+        check("SteamCMD • nagłówek PE",()=>Require(Install.Binary(Install.Cmd)));
+        bool ready=check("HLDS • pliki",()=>Require(Install.Ready()));
+        bool mods=check("Zestaw Metamod / AMXX / Friends",()=>Require(Extensions.Ready()));
+        check("Profil startowy",()=>{var path=Store.FileAt("profile.json");if(File.Exists(path))Profile.Read(path);else new Profile().Check();});
+        if(ready&&platform){
+            string folder=Store.FileAt("Test-"+Guid.NewGuid().ToString("N"));
+            var server=new Server();
+            try{
+                string origin=Store.Server;
+                bool copy=check("Kopia izolowana",()=>Copy(origin,folder));
+                Store.TestServer=folder;
+                if(copy){
+                    var p=new Profile{Name="Friends-"+Guid.NewGuid().ToString("N").Substring(0,8)};
+                    using(var s=new UdpClient(new IPEndPoint(IPAddress.Loopback,0)))p.Port=((IPEndPoint)s.Client.LocalEndPoint).Port;
+                    string key=Store.Password();
+                    bool ok=check("Classic • de_dust2 • hasło • limit 10 • A2S_INFO",()=>{
+                        MapsIO.Check(p.Map);server.Start(p,key,true);Wait(server,p);
+                    });
+                    if(ok){
+                        check("A2S_PLAYER",()=>Network.Players("127.0.0.1:"+p.Port));
+                        check("Zmiana na de_inferno",()=>{
+                            MapsIO.Check("de_inferno");server.Command("changelevel de_inferno");
+                            p.Map="de_inferno";Wait(server,p);
+                        });
+                    }else skip("Lista graczy i zmiana mapy","Nieudany start.");
+                    check("Zatrzymanie",()=>{server.Stop();Require(!server.Running);});
+                    p.Map="de_dust2";
+                    if(mods){
+                        p.Mode="Only AWP";
+                        check("Only AWP • ładowanie pluginu",()=>{
+                            server.Start(p,key,true);Wait(server,p);
+                            string marker=Path.Combine(Store.Mod,"friends-ready.txt");
+                            for(int i=0;i<20&&!File.Exists(marker);i++)Thread.Sleep(250);
+                            Require(File.ReadAllText(marker).Trim()=="rc2 4");
+                        });
+                        check("Zatrzymanie AMXX",server.Stop);
+                    }else skip("Start AMXX","Brak dodatków.");
+                    p.Mode="Classic";
+                    check("Restart i powrót do Classic",()=>{
+                        server.Start(p,key,true);Wait(server,p);
+                        Require(!File.Exists(Path.Combine(Store.Mod,"friends-ready.txt")));
+                    });
+                }else skip("Serwer","Nie udało się wykonać kopii.");
+            }finally{
+                check("Zamknięcie testowego HLDS",server.Stop);
+                Store.TestServer=null;
+                if(!server.Running&&Directory.Exists(folder))check("Usunięcie kopii testowej",()=>Directory.Delete(folder,true));
+            }
+        }else skip("Sesja HLDS i restart","Wymagany Windows i zainstalowany HLDS.");
+        skip("Zdalny gracz i VPN","Wymaga drugiego komputera.");
+        string file=Store.FileAt("test-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,4));
+        File.WriteAllText(file+".json",new JavaScriptSerializer().Serialize(rows));
+        string html="<!doctype html><meta charset=utf-8><title>Friends • test</title><style>body{background:#161a1b;color:white;font:18px system-ui;max-width:950px;margin:5% auto}td{padding:10px;border-bottom:1px solid #444}h1,.BLOCKED{color:#ffa54c}.PASS{color:#a7df99}.FAIL{color:#ff8989}</style><h1>Friends / Test systemu</h1><p>PASS = potwierdzono, FAIL = błąd lub brak składnika, BLOCKED = pominięto.</p><table>";
+        File.WriteAllText(file+".html",html+String.Join("",rows.Select(x=>"<tr><td>"+WebUtility.HtmlEncode(x.Name)+"</td><td class="+x.Status+">"+x.Status+"</td><td>"+WebUtility.HtmlEncode(x.Note)+"</td></tr>"))+"</table>");
+        return file+".html";
+    }
+}

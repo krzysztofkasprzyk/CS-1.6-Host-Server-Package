@@ -19,13 +19,15 @@ class Server {
     public Profile Active;
     public string Secret;
     public bool Running {get{return child!=null&&!child.HasExited;}}
-    public void Start(Profile profile,string password){
+    public void Start(Profile profile,string password,bool localOnly=false){
         if(Running)throw new Exception("Serwer już działa.");
+        if(child!=null){child.Dispose();child=null;}
         string config=profile.Config(password);
         if(!Install.Ready()||!File.Exists(Path.Combine(Store.Mod,"maps",profile.Map+".bsp")))
             throw new Exception("Brakuje serwera lub mapy. Użyj instalacji HLDS.");
         MapsIO.Check(profile.Map);
         Network.Free(profile.Port);
+        File.Delete(Path.Combine(Store.Mod,"friends-ready.txt"));
         if(Extensions.Needed(profile)){
             if(!Extensions.Ready())throw new Exception("Napraw dodatki przed startem.");
             var lines=profile.Audio?Clips.Lines():new string[0];
@@ -33,7 +35,7 @@ class Server {
             Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
         }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args=(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
+        string args=(localOnly?"+ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
             " -maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
             WorkingDirectory=Store.Server,UseShellExecute=false});
@@ -62,8 +64,9 @@ class Server {
         }finally{FreeConsole();}
     }
     public void Stop(){
-        if(!Running)return;
-        try{Command("quit");}catch(Exception){if(!Running)return;}
+        if(child==null)return;
+        if(!Running){child.Dispose();child=null;return;}
+        try{Command("quit");}catch(Exception){if(!Running){child.Dispose();child=null;return;}}
         if(!child.WaitForExit(3000)){child.Kill();child.WaitForExit();}
         child.Dispose();child=null;
     }

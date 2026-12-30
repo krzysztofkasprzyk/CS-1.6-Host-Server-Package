@@ -41,7 +41,9 @@ public plugin_init(){
     RegisterHam(Ham_Touch,"weaponbox","pickup")
     RegisterHam(Ham_Touch,"armoury_entity","pickup")
     register_forward(FM_ClientCommand,"command")
-    register_cvar("friends_version","0.2.0",FCVAR_SERVER)
+    register_cvar("friends_version","0.2.0-rc.2",FCVAR_SERVER)
+    new marker=fopen("friends-ready.txt","wt")
+    if(marker){fprintf(marker,"rc2 %d",mode);fclose(marker);}
 }
 public toggleSound(id){
     muted[id]=!muted[id]
@@ -135,7 +137,7 @@ public revive(id){
 public death(){
     new a=read_data(1),v=read_data(2),w[24]
     if(mode==11||mode==12)set_task(1.5,"revive",v)
-    if(!a||a==v)return
+    if(!a||a>32||a==v||!is_user_connected(a))return
     if(get_user_team(a)==get_user_team(v)){cue("team",a,3);return;}
     read_data(4,w,23)
     kills[a]++

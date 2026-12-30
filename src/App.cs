@@ -62,7 +62,10 @@ public partial class App:Form {
         body.Controls.Add(l);body.SetFlowBreak(l,true);
     }
     void Page(string title){
-        body.Controls.Clear();body.AutoScrollPosition=Point.Empty;Line(title,true);
+        var old=body.Controls.Cast<Control>().ToArray();
+        body.Controls.Clear();
+        foreach(var c in old)if(c is Button||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats)c.Dispose();
+        body.AutoScrollPosition=Point.Empty;Line(title,true);
     }
     void MenuItemButton(string text,Action open){
         var b=Btn(text,open);b.Width=U(164);b.BackColor=panel;b.TextAlign=ContentAlignment.MiddleLeft;
@@ -82,23 +85,26 @@ public partial class App:Form {
         status.Dock=DockStyle.Bottom;status.Height=U(56);status.BackColor=olive;status.Padding=new Padding(U(10));
         Controls.Add(body);Controls.Add(nav);Controls.Add(status);
         MenuItemButton("Start",Home);MenuItemButton("Graj",Join);MenuItemButton("Hostuj serwer",Host);MenuItemButton("Tryby gry",Settings);
-        MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);MenuItemButton("Stan i naprawa",()=>Health(host.Running||Install.Ready()));MenuItemButton("Ustawienia",Wizard);MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage);
+        MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);MenuItemButton("Stan i naprawa",Components);MenuItemButton("Ustawienia",Wizard);MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage);
         foreach(var c in new[]{ip,map,mode})c.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(Profile.Modes);
         port.Maximum=65535;port.Minimum=1024;slots.Maximum=32;slots.Minimum=2;userid.Maximum=65535;userid.Minimum=1;
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
-        InitManager();RefreshMaps();Apply(new Profile());
+        InitManager();InitSetup();RefreshMaps();Apply(new Profile());
         status.Text="Gotowy   /   v0.2.0-rc.2   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
-            try{Apply(Profile.Read(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
+            try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
         game=Read("game.txt");
         if(!Steam.Game(game))Safe(Detect);
-        if(Read("first.txt")==""){Wizard();try{Install.Storage(false);}catch(Exception e){status.Text=e.Message;}}else if(Read("version.txt")!="0.2.0-rc.2")Health(Install.Ready());else Home();
+        if(Read("first.txt")==""||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player")){Wizard();try{Install.Storage(false);}catch(Exception e){status.Text=e.Message;}}else if(Read("version.txt")!="0.2.0-rc.2")Health(Install.Ready());else Home();
         Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.2");
+        if(Dependencies.Windows&&Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))
+            Shown+=(s,e)=>BeginInvoke(new Action(()=>Provision(false)));
         var timer=new System.Windows.Forms.Timer{Interval=4000};
         timer.Tick+=(s,e)=>Safe(TickServer);timer.Start();
+        FormClosed+=(s,e)=>{timer.Stop();timer.Dispose();preview.Dispose();};
         FormClosing+=(s,e)=>{
             if(busy){e.Cancel=true;status.Text="Poczekaj na zakończenie instalacji.";return;}
             if(host.Running){
@@ -112,10 +118,10 @@ public partial class App:Form {
     string GameText(){return Steam.Game(game)?"CS 1.6   /   "+game:"Nie znaleziono pełnej instalacji CS 1.6";}
     void Wizard(){
         Page("Konfiguracja gry");
-        Line(GameText(),false,gameStatus);
-        Row(Btn("Szybka • gracz",()=>Repair(false,false,false),true),Btn("Niestandardowa",Custom));
+        Intro();Line(GameText(),false,gameStatus);
+        Row(Btn("Tylko gracz",()=>{role.SelectedIndex=1;Provision(false);}),Btn("Niestandardowa",Custom));
         Row(Btn("Napraw instalację",()=>Health(false)),Btn("Aktywuj klucz CD",()=>Steam.Open("https://store.steampowered.com/account/registerkey")));
-        Line("Szybka instalacja otworzy Steam, jeśli brakuje gry. Po pobraniu ponów wyszukiwanie. Serwer instaluje się tylko na życzenie.");
+        Line("Jeśli gra jest już na komputerze, możesz przejść dalej lub wskazać katalog biblioteki Steam.");
         Row(Btn("Mam grę • sprawdź",()=>{Detect();if(Steam.Game(game))Done();else Wizard();},true),
             Btn("Znajdź automatycznie",()=>{Detect();Wizard();}));
         Row(Btn("Wskaż folder Half-Life",()=>{
@@ -124,7 +130,7 @@ public partial class App:Form {
                 if(!Steam.Game(d.SelectedPath))throw new Exception("Wskaż folder zawierający hl.exe i pełny katalog cstrike.");
                 if(!Steam.Games(Steam.Find()).Contains(d.SelectedPath,StringComparer.OrdinalIgnoreCase))throw new Exception("Folder nie jest zarejestrowany w Steam. Dodaj bibliotekę w Steam i zainstaluj App 10. Pliki zachowano.");
                 game=d.SelectedPath;Store.Write(Store.FileAt("game.txt"),game);Wizard();
-            }}),Btn("Zainstaluj przez Steam",()=>Steam.Open(Steam.Find()==null?"https://store.steampowered.com/about/":"steam://install/10")));
+            }}),Btn("Zainstaluj przez Steam",()=>{role.SelectedIndex=1;Provision(false);}));
         Row(Btn("Napraw grę • Steam",()=>Steam.Open("steam://validate/10")),Btn("Tylko serwer",Setup));
         Line("Steam wymaga logowania i licencji. Weryfikacja może przywrócić zmienione pliki gry. Zachowaj kopię własnych modyfikacji.");
         Row(Btn("Dalej  →",Done,true),Btn("Sklep Steam",()=>Steam.Open("https://store.steampowered.com/app/10/")));
@@ -132,17 +138,20 @@ public partial class App:Form {
     void Done(){Store.Write(Store.FileAt("first.txt"),"1");Home();}
     void Home(){
         Page("Wieczór ze znajomymi");
-        Line(GameText());
+        int missing=(Steam.Find()==null?1:0)+(Steam.ValidClient(game)?0:1);
+        Line(missing==0?"GOTOWY DO GRY • pliki klienta obecne":"WYMAGANA NAPRAWA • brakujące elementy: "+missing);
+        foreach(var b in new[]{Btn("GRAJ ZE ZNAJOMYMI",Join,true),Btn("URUCHOM WŁASNY SERWER",Host),Btn("SPRAWDŹ I NAPRAW",Components)}){
+            b.Width=U(445);Row(b);
+        }
         Line("",false,signal);Line(host.Running?host.Active.Name+"   /   "+host.Active.Mode+"   •   UDP "+host.Active.Port:Install.Ready()?"HLDS zainstalowany":"HLDS do pobrania tylko dla hosta");
         Line("",false,stats);Line("",false,players);DashboardStatus();
         if(host.Running)Line(String.Join("   ",Network.Local().Select(x=>x.Split(' ')[0]+":"+host.Active.Port)));
         Line(host.Running?"Oczekiwanie na odpowiedź…":"Profil   /   "+mode.Text+"   •   "+map.Text+"   •   "+slots.Value+" miejsc",false,live);
-        Row(Btn("GRAJ",()=>Play("", ""),true),Btn("DOŁĄCZ DO ZNAJOMYCH",Join));
-        Row(Btn("UTWÓRZ SERWER",Host,true),Btn("KONFIGURUJ",Settings));
-        Row(Btn("NAPRAW",()=>Health(Install.Ready())),Btn("Test sieci",Diagnostics));
+        Row(Btn("Uruchom samą grę",()=>Play("","")),Btn("Status sieci",NetworkPage));
         Line("Pierwszy raz? Wybierz hosta. Pozostali potrzebują tylko gry, adresu i hasła.");
     }
     async void Play(string target,string key){
+        if(connecting||busy)return;connecting=true;
         try{
         if(!Steam.Game(game)){Detect();if(!Steam.Game(game)){Wizard();status.Text="Zainstaluj CS przez Steam lub sprawdź pliki.";return;}}
         CheckGame();
@@ -150,8 +159,8 @@ public partial class App:Form {
             status.Text="Sprawdzanie odpowiedzi UDP…";
             var reply=await Task.Run(()=>Network.Query(target));reply.Joinable();
         }
-        Steam.Play(target,key);status.Text="Przekazano uruchomienie do Steam.";
-        }catch(Exception e){Error(e);}
+        if(!IsDisposed){Steam.Play(target,key);status.Text="Przekazano uruchomienie do Steam.";}
+        }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;}
     }
     void Remember(string file,string target){
         var items=new[]{target}.Concat(Read(file).Split('\n')).Where(x=>x!="").Distinct().Take(25);
@@ -223,6 +232,12 @@ public partial class App:Form {
         Line("Ulubione: "+Read("maps.txt").Replace("\n","   "));
         Row(Btn("Zapisz jako startową",()=>Current().Save(profile)));
     }
+    async void StopHost(){
+        if(busy)return;
+        generation++;responding=wasRunning=false;Busy(true);
+        try{await Task.Run(()=>host.Stop());Host();status.Text="Zatrzymano.";}
+        catch(Exception e){Error(e);}finally{Busy(false);}
+    }
     void Setup(){Repair(true,false,false);}
     void Host(){
         Page("Serwer znajomych");
@@ -236,7 +251,7 @@ public partial class App:Form {
         if(host.Running)password.Text=host.Secret;
         Row(password,ip);
         Row(Btn(host.Running?"RESTART":"URUCHOM SERWER",()=>Repair(true,true,false),true),Btn("ZATRZYMAJ",()=>{
-            if(busy)return;generation++;responding=wasRunning=false;host.Stop();Host();status.Text="Zatrzymano."; }));
+            if(busy)return;StopHost(); }));
         Row(Btn("Kopiuj z hasłem",()=>{
             if(!host.Running||!responding||ip.Text==""||!Network.Local().Contains(ip.Text))throw new Exception("Uruchom serwer i wybierz kartę.");
             Clipboard.SetText(ip.Text.Split(' ')[0]+":"+host.Active.Port+"|"+host.Secret);
@@ -250,6 +265,7 @@ public partial class App:Form {
         Row(Btn("Wyrzuć",()=>host.Command("kick #"+userid.Value)),Btn("Ban 30 minut",()=>host.Command("banid 30 #"+userid.Value+" kick")));
     }
     async void TickServer(){
+        if(busy||IsDisposed)return;
         try{
             if(!host.Running){
                 if(wasRunning){
@@ -265,7 +281,7 @@ public partial class App:Form {
             int run=generation;string target="127.0.0.1:"+host.Active.Port;
             try{
                 var reply=await Task.Run(()=>Network.Query(target));
-                if(run!=generation||!host.Running)return;
+                if(run!=generation||IsDisposed||!host.Running)return;
                 responding=reply.Protocol==48;
                 live.Text=reply.ToString();metrics=host.Metrics();DashboardStatus();
                 if(!busy)status.Text="HLDS   /   "+reply;
@@ -279,11 +295,11 @@ public partial class App:Form {
         }catch(Exception e){Error(e);}
     }
     void Diagnostics(){
-        Page("Diagnostyka");
+        Page("Diagnostyka");TestButton();Row(Btn("Status sieci",NetworkPage),Btn("Stan składników",Components));
         Line(GameText());Line(Store.Root);Line(String.Join("\n",Network.Local()));
         Row(Btn("Sprawdź port",()=>{Network.Free((int)port.Value);status.Text="Port UDP "+port.Value+" wolny.";}),
             Btn("Otwórz dane i logi",()=>Steam.Open(Store.Root)));
-        Row(Btn("Test serwera",Join),Btn("Radmin VPN ↗",()=>Steam.Open("https://www.radmin-vpn.com/")));
+        Row(Btn("Test serwera",Join),Btn("Radmin VPN",NetworkPage));
         Row(Btn("Sprawdź i napraw UDP",()=>Health(host.Running||Install.Ready())));
         Line("W sieci VPN użyj jej adresu IP. Przy zmianie sieci odśwież ekran hostowania. Nie wyłączaj zapory.");
     }
@@ -302,7 +318,12 @@ public partial class App:Form {
         using(var mutex=new Mutex(false,"Local\\FriendsLauncher16")){
             bool acquired;try{acquired=mutex.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
             if(!acquired){MessageBox.Show("Launcher jest już otwarty.");return;}
-            try{Directory.CreateDirectory(Store.Root);Application.Run(new App());}
+            try{
+                Directory.CreateDirectory(Store.Root);
+                Extensions.Recover();
+                if(Environment.GetCommandLineArgs().Contains("--system-test"))SystemTest.Run(Console.WriteLine);
+                else Application.Run(new App());
+            }
             catch(Exception e){MessageBox.Show(e.Message,"Friends");}
             finally{mutex.ReleaseMutex();}
         }

@@ -46,17 +46,28 @@ public class Profile {
     }
     public static Profile Read(string file){
         if(new FileInfo(file).Length>32768)throw new InvalidDataException("Profil przekracza 32 KB.");
-        var json=File.ReadAllText(file);
+        var json=File.ReadAllText(file,new System.Text.UTF8Encoding(false,true));
         if(!Regex.IsMatch(json,"\"Version\"\\s*:")) throw new Exception("Brakuje wersji profilu.");
         var p=new JavaScriptSerializer().Deserialize<Profile>(json);
         if(json.IndexOf("\"Freeze\"",StringComparison.Ordinal)<0)p.Defaults(p.Mode);
         p.Check();return p;
     }
+    public static Profile LoadOrRecover(string file){
+        try{return Read(file);}
+        catch(Exception){
+            var good=Read(file+".bak");
+            string damaged=file+".damaged-"+Guid.NewGuid().ToString("N");
+            File.Copy(file,damaged);
+            var temp=file+".restore";File.Copy(file+".bak",temp,true);File.Replace(temp,file,null);
+            return good;
+        }
+    }
     public void Save(string file){Check();Store.Write(file,new JavaScriptSerializer().Serialize(this));}
 }
 static class Store {
     public static string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Friends16");
-    public static string Server { get{return Path.Combine(Root,"HLDS");} }
+    [ThreadStatic] public static string TestServer;
+    public static string Server { get{return TestServer??Path.Combine(Root,"HLDS");} }
     public static string Mod { get{return Path.Combine(Server,"cstrike");} }
     public static string FileAt(string name){return Path.Combine(Root,name);}
     public static void Write(string file,string content){
@@ -90,6 +101,7 @@ static class Steam {
     public static bool Complete(string dir,params string[] files){
         return !String.IsNullOrEmpty(dir)&&files.All(f=>File.Exists(Path.Combine(dir,f))&&new FileInfo(Path.Combine(dir,f)).Length>0);
     }
+    public static bool ValidClient(string dir){return Game(dir)&&Install.Binary(Path.Combine(dir,"hl.exe"))&&Install.Binary(Path.Combine(dir,"cstrike/cl_dlls/client.dll"));}
     public static bool Game(string dir){return Complete(dir,"hl.exe","cstrike/liblist.gam","cstrike/cl_dlls/client.dll");}
     public static string Detect(string steam){return Games(steam).FirstOrDefault();}
     public static IEnumerable<string> Games(string steam){

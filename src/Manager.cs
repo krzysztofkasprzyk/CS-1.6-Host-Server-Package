@@ -177,7 +177,7 @@ public partial class App {
         if(busy)return;
         try{
             if(!hosting){
-                if(Steam.Find()==null){Steam.Open("https://store.steampowered.com/about/");return;}
+                if(Steam.Find()==null){role.SelectedIndex=1;Provision(false);return;}
                 Detect();
                 if(game==null){Steam.Open("steam://install/10");return;}
                 try{CheckGame();Done();}catch{Steam.Open("steam://validate/10");}
@@ -190,7 +190,7 @@ public partial class App {
             bool extra=(plugins||Extensions.Needed(p))&&!Extensions.Ready();
             if(host.Running&&(needs||extra))throw new Exception("Zatrzymaj serwer przed instalacją składników.");
             if(needs||extra){
-                busy=true;DashboardStatus();status.Text="Sprawdzanie składników…";
+                Busy(true);status.Text="Sprawdzanie składników…";
                 IProgress<string> progress=new Progress<string>(s=>status.Text=s);
                 await Task.Run(()=>{if(needs)Install.Run(progress.Report);if(extra)Extensions.Install(progress.Report);});
                 RefreshMaps();
@@ -202,8 +202,8 @@ public partial class App {
                 if(MessageBox.Show("Zakończyć bieżącą grę i uruchomić nową?","Restart",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
                 if(host.Active.Port!=p.Port)Network.Free(p.Port);
             }
-            generation++;responding=wasRunning=false;roster=metrics="";host.Stop();host.Start(p,secret);
+            Busy(true);generation++;responding=wasRunning=false;roster=metrics="";await Task.Run(()=>{host.Stop();host.Start(p,secret);});
             wasRunning=true;retries=0;p.Save(profile);Home();status.Text="Uruchamianie HLDS…";
-        }catch(Exception e){Error(e);}finally{busy=false;DashboardStatus();}
+        }catch(Exception e){Error(e);}finally{Busy(false);}
     }
 }
