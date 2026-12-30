@@ -1,0 +1,39 @@
+CS 1.6 Friends Launcher • Windows • v0.2.0-rc.3
+
+1. START
+Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.3.exe
+z zaufanego źródła. Przy aktualizacji pozostaw dotychczasowy folder.
+Nie usuwaj gry ani danych użytkownika. Do pierwszej próby wybierz Pełna.
+Sprawdź numer 0.2.0-rc.3 na pasku okna. Otwórz Diagnostykę.
+Oczekiwany wynik: aplikacja otwiera okno bez błędu System.String.Split.
+Jeśli pojawi się błąd, przerwij i zapisz numer wersji oraz pełną treść.
+
+2. TEST NA JEDNYM KOMPUTERZE
+Zaloguj się do Steam na koncie z CS 1.6. Dokończ instalację klienta i HLDS.
+Zostaw serwer zatrzymany. Przygotuj wolne miejsce na kopię całego HLDS.
+Diagnostyka → Uruchom pełny test systemu. Poczekaj na raport.
+Brak opcjonalnych dodatków może oznaczać FAIL dla AMXX. Zdalny gracz i VPN
+zawsze będą BLOCKED w teście lokalnym. Zapisz wyniki, nawet gdy są czerwone.
+
+3. PIERWSZA RUNDA
+Wybierz Classic, de_dust2, 10 miejsc, bez efektów i dodatków.
+Hostuj serwer → Uruchom serwer. Poczekaj na mapę i ping. Graj u siebie.
+Jeśli serwer nie odpowiada, nie przechodź do testu zdalnego.
+
+4. TEST ZE ZNAJOMYM
+Potrzebne są dwa komputery i dwa konta Steam z grą.
+Wspólny LAN lub ta sama prywatna sieć Radmin VPN. Wybierz właściwą kartę
+u hosta i przekaż zaproszenie prywatnie. Drugi gracz przy zamkniętym CS
+wybiera Graj ze znajomymi → Wklej zaproszenie → Test połączenia → Połącz.
+Zagrajcie rundę i zmieńcie mapę na de_inferno. Potwierdźcie, że obie osoby
+nadal grają. Dopiero później próbujcie dodatków i zmiany hosta.
+
+WYNIK DO PRZESŁANIA PRYWATNIE
+Windows 10/11 i wersja launchera:
+Pierwszy krok z błędem lub ostatni zaliczony:
+Czy widzisz mapę i ping? Czy host wszedł do gry?
+Sieć LAN/VPN i czy znajomy wszedł do gry:
+Raport test-*.json lub test-*.html z %LOCALAPPDATA%\Friends16.
+Folder otworzysz przez Diagnostyka → Otwórz dane i logi.
+Nie umieszczaj raportów w folderze wspólnym. Nie wysyłaj zaproszeń,
+haseł, friends.cfg ani surowych logów. Zasłoń dane na zrzutach ekranu.

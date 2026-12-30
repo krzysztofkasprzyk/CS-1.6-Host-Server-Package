@@ -1,3 +1,7 @@
+# RC3 • zgodność .NET Framework
+
+Zgłoszenie z Windows potwierdziło błąd uruchamiania RC2. W metadanych EXE wskazano String.Split(char, StringSplitOptions), niedostępne w .NET Framework. Test scripts/check-api.sh odrzucił RC2 i zaakceptował plik Friends.exe wypakowany z NSIS RC3. Kompilacja przeciwko Microsoft.NETFramework.ReferenceAssemblies.net45 1.0.3 wykryła również problem IDisposable w starszym API certyfikatów. Po poprawce 93 kontrole pod Mono przeszły. Natywny test RC3 czeka na wynik. Poniżej historyczny raport RC2.
+
 # RC2 • raport testów
 
 Jednostką jest kontrola automatyczna albo nazwany scenariusz systemowy. Nie sumujemy przebiegów pośrednich. 93 PASS, 1 FAIL, 12 BLOCKED, 6 NOT RUN. Łącznie 112 pozycji, 94 wykonane. Natywny Windows 0. Wyniki lokalne w docs/rc2-checks.txt.

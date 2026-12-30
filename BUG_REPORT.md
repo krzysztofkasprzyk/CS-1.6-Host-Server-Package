@@ -15,3 +15,7 @@
 | 11 | P2 | Nie wszystkie przerwane operacje są odwracalne | Otwarte. Istnieje odzyskiwanie profili i addons, ale brak pełnego rollbacku aktualizacji HLDS i instalatora. |
 
 Dziewięć poprawek w kodzie, dwie pozycje otwarte. Potwierdzenie pod Windows pozostaje osobnym kryterium.
+
+## RC3 • poprawka P0 po teście użytkownika
+
+Zgłoszenie MissingMethodException na Windows potwierdzone przez odczyt metadanych RC2. Kompilator Mono dobrał przeciążenie Split(Char, StringSplitOptions) nieobecne w Microsoft .NET Framework. W RC3 zastosowano char[], przypięte biblioteki referencyjne na Linuksie i kontrolę gotowej binarki. Zamknięcie zgłoszenia po potwierdzeniu startu na Windows.

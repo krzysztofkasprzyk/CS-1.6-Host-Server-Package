@@ -1,3 +1,7 @@
+# 0.2.0-rc.3
+
+Poprawka uruchamiania na Windows po zgłoszeniu MissingMethodException. Wymuszono String.Split(char[]), dodano kontrolę metadanych EXE i kompilację względem zestawu referencyjnego Microsoft .NET Framework 4.5. Poprawiono zgodność obsługi certyfikatów. Plugin i format profili zachowują wersję RC2.
+
 # 0.2.0-rc.2
 
 Instalator z wyborem roli, osadzony manifest, kontrola producenta Steam i Radmin VPN, wznowienie konfiguracji, naprawa profilu, awaryjne odzyskanie dodatków, panel sieci, uproszczony Start, lokalny test HTML/JSON i opcjonalny WindowsSmoke. Nadal brak potwierdzenia rozgrywki.

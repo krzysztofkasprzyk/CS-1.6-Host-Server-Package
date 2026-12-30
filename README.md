@@ -1,10 +1,49 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.2
+# CS 1.6 Friends Launcher
 
-[Instrukcja po polsku](README_PL.md) · [Audyt](AUDIT.md) · [Zgodność](COMPATIBILITY.md) · [Naprawa](TROUBLESHOOTING.md) · [Testy](TEST_REPORT.md)
+**Prywatny mecz Counter-Strike 1.6 na komputerze jednego z graczy.** Host uruchamia serwer HLDS, wybiera mapę i wysyła zaproszenie. Reszta grupy dołącza przez Steam. Przy kolejnym spotkaniu hostem może być ktoś inny.
 
-Private Steam CS 1.6 desktop launcher. Unsigned Windows test build. Start with Classic and two Steam accounts. Neither HLDS gameplay nor the installer has been exercised on Windows yet.
+**Wydanie testowe · v0.2.0-rc.3 · Windows 10/11 x64 · interfejs polski**
 
-![Start pod Mono](docs/Start.png)
-![Efekty pod Mono](docs/Muzyka-i-efekty.png)
+> RC3 usuwa niezgodne wywołanie String.Split wykryte w RC2 na Windows. Czekamy na potwierdzenie uruchomienia poprawki oraz ukończenie rundy przez dwie osoby. Instalator nie jest podpisany.
 
-Build with scripts/build.ps1 then python scripts/package.py. See CONTRIBUTING.md and SECURITY.md. MIT launcher, GPL-3.0-or-later Pawn plugin. The optional third-party server components are downloaded from upstream at runtime.
+[Instrukcja gracza i hosta](README_PL.md) · [Test na Windows](docs/TEST-WINDOWS.txt) · [Rozwiązywanie problemów](TROUBLESHOOTING.md) · [Historia wydań](CHANGELOG.md)
+
+![Ekran główny launchera pod Mono](docs/Start.png)
+
+## Pierwszy mecz
+
+1. Wybierz instalator **CS16-Friends-Setup-v0.2.0-rc.3.exe**. Host wybiera instalację pełną, pozostali mogą wybrać opcję Gracz. Każdy potrzebuje konta Steam z licencją CS 1.6.
+2. W LAN pomiń VPN. Przez Internet dołączcie do jednej prywatnej sieci Radmin VPN. Aktualizację i instalację sterownika zatwierdza użytkownik.
+3. Host wybiera **Classic → de_dust2 → Uruchom serwer**. Po pojawieniu się pingu kopiuje zaproszenie z adresem właściwej karty sieciowej.
+4. Drugi gracz wybiera **Graj ze znajomymi → Wklej zaproszenie → Test połączenia → Połącz**. Zaproszenie zawiera hasło. Przekazuj je tylko prywatnie.
+
+## Co zawiera projekt
+
+| Obszar | Zakres |
+|---|---|
+| Gra i serwer | Wykrywanie bibliotek Steam, SteamCMD, App 90, profile JSON, import BSP i ZIP |
+| Sieć | Zaproszenia, historia serwerów, zapytania UDP A2S_INFO i A2S_PLAYER |
+| Diagnostyka | Test lokalny na kopii katalogu serwera, raporty HTML i JSON |
+| Eksperymentalne | Metamod-R, AMX Mod X, tryby broni i efekty WAV przypisane do zdarzeń |
+
+<details>
+<summary>Konfiguracja serwera i dźwięków</summary>
+
+![Ustawienia rozgrywki](docs/Tryby-gry.png)
+![Efekty WAV](docs/Muzyka-i-efekty.png)
+</details>
+
+## Wersje i rozwój
+
+| Tag Git | Najważniejsza zmiana |
+|---|---|
+| v0.1.0 | Pierwszy instalator i podstawowy cykl hostowania |
+| v0.2.0-rc.1 | Profile, walidacja map, eksperymentalny plugin i dźwięki |
+| v0.2.0-rc.2 | Instalacja zależności, panel VPN i diagnostyka. Znany błąd uruchamiania na Windows |
+| v0.2.0-rc.3 | Kompilacja względem bibliotek referencyjnych Microsoft i kontrola zgodności gotowego EXE |
+
+Tagi wskazują konkretne wersje źródeł. Numer rc oznacza kandydata do wydania. Nie zmieniamy historycznych tagów po wykryciu błędu.
+
+[Budowanie i CI](CONTRIBUTING.md) · [Wyniki testów](TEST_REPORT.md) · [Zgodność](COMPATIBILITY.md) · [Zależności](DEPENDENCIES.md) · [Bezpieczeństwo](SECURITY.md)
+
+Kod launchera jest objęty [licencją MIT](LICENSE), plugin Pawn [GPL-3.0-or-later](plugins/COPYING). Projekt społecznościowy. Repozytorium nie zawiera klienta gry, plików Valve ani danych graczy.

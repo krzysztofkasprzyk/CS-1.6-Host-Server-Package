@@ -1,4 +1,4 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.2
+# CS 1.6 Friends Launcher • 0.2.0-rc.3
 
 Wydanie testowe na Windows 10/11 x64. Wymaga systemowego .NET Framework 4.5 lub nowszego, docelowo 4.8. Gracze nie potrzebują Pythona. Zobacz [wyniki i testy do wykonania](TEST_REPORT.md).
 
@@ -22,8 +22,8 @@ Tryby gry zawierają siedem gotowych profili oraz ustawienia szczegółowe poni�
 
 Zrzuty z testów GUI pod Mono są w docs. Szczegóły działania i dalszych testów w TEST_REPORT.md.
 
-## Jeden instalator RC2
+## Jeden instalator RC3
 
-Pobierz CS16-Friends-Setup-v0.2.0-rc.2.exe. Wybierz Pełna lub Gracz i ewentualnie Internet przez Radmin VPN. Zostaw zaznaczone uruchomienie aplikacji po instalacji. Dokończ kreatory producentów, zaloguj się i zatwierdź instalację gry na Steam. Wróć do launchera i w razie potrzeby kliknij Wznów. VPN wymaga ręcznego utworzenia lub wybrania sieci. Panel Status sieci zawiera instrukcję.
+Pobierz CS16-Friends-Setup-v0.2.0-rc.3.exe. Wybierz Pełna lub Gracz i ewentualnie Internet przez Radmin VPN. Zostaw zaznaczone uruchomienie aplikacji po instalacji. Dokończ kreatory producentów, zaloguj się i zatwierdź instalację gry na Steam. Wróć do launchera i w razie potrzeby kliknij Wznów. VPN wymaga ręcznego utworzenia lub wybrania sieci. Panel Status sieci zawiera instrukcję.
 
 [Składniki](DEPENDENCIES.md) · [Test systemowy i wyniki](TEST_REPORT.md) · [Otwarte problemy](BUG_REPORT.md). Wersja testowa bez podpisu Authenticode. Przed uruchomieniem sprawdź źródło i sumę instalatora.
