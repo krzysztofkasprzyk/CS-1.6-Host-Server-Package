@@ -22,6 +22,15 @@ class Tests {
         Store.Root=root;
         try{
             Check(!Install.Ready()&&Steam.Detect(null)==null,"no Steam or HLDS");
+            Directory.CreateDirectory(Store.Server);
+            foreach(string name in Install.RuntimeFiles)File.Copy(typeof(Tests).Assembly.Location,Path.Combine(Store.Server,name));
+            Check(Install.MissingRuntime()==null,"server runtime PE checks");
+            string steamDll=Path.Combine(Store.Server,"steamclient.dll");
+            File.Delete(steamDll);
+            Check(Install.MissingRuntime()=="steamclient.dll","detect missing server Steam DLL");
+            Fixture(steamDll,"broken");
+            Check(Install.MissingRuntime()=="steamclient.dll","detect truncated server Steam DLL");
+            Directory.Delete(Store.Server,true);
             string lib=Store.FileAt("Dysk dwa");
             Fixture(Store.FileAt("steamapps/libraryfolders.vdf"),"\"path\" \""+lib.Replace("\\","\\\\")+"\"");
             Fixture(Path.Combine(lib,"steamapps/appmanifest_10.acf"),"\"installdir\" \"CS coś\"");

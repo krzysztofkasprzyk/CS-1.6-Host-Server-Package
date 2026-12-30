@@ -73,7 +73,7 @@ class Server {
             Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
         }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args=(localOnly?"-condebug +ip 127.0.0.1 ":"-nomaster ")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -norestart -sport "+SteamPort+" -port "+profile.Port+
+        string args=(localOnly?"-condebug +ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -norestart -sport "+SteamPort+" -port "+profile.Port+
             " +sv_lan "+(profile.LAN?"1":"0")+" +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         Store.Log("HLDS UDP "+profile.Port+" Steam UDP "+SteamPort+" LAN "+profile.LAN);
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){

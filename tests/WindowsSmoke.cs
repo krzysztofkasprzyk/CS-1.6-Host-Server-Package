@@ -12,9 +12,6 @@ class WindowsSmoke {
             try{
                 Install.Storage(true);
                 Install.Run(Console.WriteLine);
-                foreach(var f in Directory.GetFiles(Store.Server))Console.WriteLine("App90 "+Path.GetFileName(f)+" "+new FileInfo(f).Length);
-                string id=Path.Combine(Store.Server,"steam_appid.txt");
-                if(File.Exists(id))Console.WriteLine("AppID "+File.ReadAllText(id).Trim());
                 Extensions.Install(Console.WriteLine);
             }catch(Exception e){Console.WriteLine("Bootstrap failed: "+e.GetType().Name);}
             string report=SystemTest.Run(Console.WriteLine);

@@ -30,8 +30,14 @@ static class Install {
             r.BaseStream.Position=offset;return r.ReadInt32()==0x4550;
         }
     }
+    internal static readonly string[] RuntimeFiles={"FileSystem_Stdio.dll","Steam.dll","steamclient.dll","steam_api.dll","tier0_s.dll","vstdlib_s.dll","tier0.dll","vstdlib.dll"};
+    public static string MissingRuntime(){
+        foreach(string name in RuntimeFiles)
+            if(!Binary(Path.Combine(Store.Server,name)))return name;
+        return null;
+    }
     public static bool Ready(){
-        return Binary(Path.Combine(Store.Server,"hlds.exe"))&&Binary(Path.Combine(Store.Mod,"dlls/mp.dll"))&&Binary(Path.Combine(Store.Server,"swds.dll"))&&Steam.Complete(Store.Server,"hlds.exe","swds.dll","valve/liblist.gam","cstrike/liblist.gam","cstrike/dlls/mp.dll","cstrike/maps/de_dust2.bsp");
+        return Binary(Path.Combine(Store.Server,"hlds.exe"))&&Binary(Path.Combine(Store.Mod,"dlls/mp.dll"))&&Binary(Path.Combine(Store.Server,"swds.dll"))&&MissingRuntime()==null&&Steam.Complete(Store.Server,"hlds.exe","swds.dll","valve/liblist.gam","cstrike/liblist.gam","cstrike/dlls/mp.dll","cstrike/maps/de_dust2.bsp");
     }
     public static void Verify(string zip){
         using(var sha=SHA256.Create())
@@ -68,6 +74,8 @@ static class Install {
                 if(p.ExitCode==0&&Ready())return;
             }
         }
+        string missing=MissingRuntime();
+        if(missing!=null)throw new IOException("SteamCMD nie przywrócił "+missing+". Sprawdź Historię ochrony Windows i logi SteamCMD. Nie pobieraj osobnych DLL.");
         throw new Exception("Niekompletny HLDS. Sprawdź Internet, wolne miejsce i logi SteamCMD. Ponów instalację.");
     }
 }

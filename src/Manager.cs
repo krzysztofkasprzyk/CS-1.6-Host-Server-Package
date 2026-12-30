@@ -154,6 +154,8 @@ public partial class App {
             Line("HLDS, SteamCMD i dodatki   /   niewymagane.");
         }else{
             Line("SteamCMD   /   "+(Install.Binary(Install.Cmd)?"wykryty":"brak lub uszkodzony"));
+            string missing=Install.MissingRuntime();
+            Line(missing==null?"Biblioteki HLDS   /   nagłówki PE obecne":"Brak lub uszkodzenie "+missing+" • wybierz Weryfikuj przez Valve");
             Line("HLDS   /   "+(Install.Ready()?"główne pliki obecne":"brak lub uszkodzony"));
             try{
                 var p=Current();Line("Dodatki   /   "+(!Extensions.Needed(p)?"niewymagane":Extensions.Ready()?"obecne":"wymagają naprawy"));

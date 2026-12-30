@@ -22,7 +22,7 @@ static class SystemTest {
         Directory.CreateDirectory(to);
         foreach(var f in new DirectoryInfo(from).EnumerateFileSystemInfos()){
             if((f.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Nie kopiujemy dowiązań.");
-            if(f.Name.Equals("logs",StringComparison.OrdinalIgnoreCase)||f.Name.StartsWith("friends",StringComparison.OrdinalIgnoreCase)&&f.Name!="friends.amxx"&&f.Name!="friends.sha256"&&f.Name!="friends")continue;
+            if(f.Name.Equals("qconsole.log",StringComparison.OrdinalIgnoreCase)||f.Name.Equals("logs",StringComparison.OrdinalIgnoreCase)||f.Name.StartsWith("friends",StringComparison.OrdinalIgnoreCase)&&f.Name!="friends.amxx"&&f.Name!="friends.sha256"&&f.Name!="friends")continue;
             string dest=Path.Combine(to,f.Name);
             if(f is DirectoryInfo)Copy(f.FullName,dest);
             else{File.Copy(f.FullName,dest);File.SetAttributes(dest,FileAttributes.Normal);}
@@ -49,18 +49,18 @@ static class SystemTest {
             catch(InvalidDataException){detail="Niezgodna odpowiedź A2S.";}
             Thread.Sleep(500);
         }
-        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"){
-            foreach(string dir in new[]{Store.Server,Store.Mod}){
-                foreach(string file in Directory.GetFiles(dir,"*.log")){
-                    Console.WriteLine("Diagnostic "+Path.GetFileName(file));
-                    using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+        foreach(string dir in new[]{Store.Server,Store.Mod}){
+            string file=Path.Combine(dir,"qconsole.log");
+            if(!File.Exists(file))continue;
+            try{
+                using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)){
+                    stream.Position=Math.Max(0,stream.Length-65536);
                     using(var reader=new StreamReader(stream)){
-                        string log=reader.ReadToEnd();
-                        foreach(string marker in new[]{"Unable to initialize Steam","FATAL ERROR","STEAM Auth Server","Server IP address","Master server communication disabled","couldn't exec","VAC secure","Connection to Steam","Started map","sv_lan","SteamStartValidatingUserIDTicket"})
-                            Console.WriteLine(marker+" "+log.Contains(marker));
+                        if(reader.ReadToEnd().IndexOf("Unable to initialize Steam",StringComparison.OrdinalIgnoreCase)>=0)
+                            throw new TimeoutException("Błąd inicjalizacji Steam w HLDS. Zamknij poprzedni serwer i wybierz Napraw pliki HLDS.");
                     }
                 }
-            }
+            }catch(IOException){}catch(UnauthorizedAccessException){}
         }
         var binds=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
         throw new TimeoutException(detail+" Port "+p.Port+" nasłuchuje: "+binds.Any(x=>x.Port==p.Port));
@@ -82,6 +82,10 @@ static class SystemTest {
         if(client==null)skip("Klient CS 1.6","Wskaż folder gry w Ustawieniach. Serwer można testować osobno.");
         else check("Klient CS 1.6",()=>Require(GameLibrary.Valid(client)));
         check("SteamCMD • nagłówek PE",()=>Require(Install.Binary(Install.Cmd)));
+        foreach(string dll in Install.RuntimeFiles){
+            string path=Path.Combine(Store.Server,dll);
+            check("HLDS • "+dll,()=>Require(Install.Binary(path)));
+        }
         bool ready=check("HLDS • pliki",()=>Require(Install.Ready()));
         bool mods=Extensions.Ready();
         if(mods)check("Zestaw Metamod / AMXX / Friends",()=>Require(Extensions.Ready()));
