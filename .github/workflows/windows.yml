@@ -38,8 +38,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.hlds
         timeout-minutes: 35
         run: |
-          & .\dist\WindowsSmoke.exe
-          if ($LASTEXITCODE) { throw 'Real server test failed' }
+          $smoke = Start-Process .\dist\WindowsSmoke.exe -RedirectStandardOutput smoke.log -PassThru
+          $smoke.WaitForExit()
+          Get-Content smoke.log
+          if ($smoke.ExitCode) { throw 'Real server test failed' }
       - uses: actions/upload-artifact@v4
         if: always() && inputs.hlds
         with:

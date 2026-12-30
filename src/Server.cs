@@ -19,6 +19,19 @@ class Server {
     public Profile Active;
     public string Secret;
     public bool Running {get{return child!=null&&!child.HasExited;}}
+    public bool TryAdoptTestProcess(){
+        if(Store.TestServer==null||child==null||Running)return false;
+        string expected=Path.GetFullPath(Path.Combine(Store.TestServer,"hlds.exe"));
+        foreach(var candidate in Process.GetProcessesByName("hlds")){
+            try{
+                if(String.Equals(candidate.MainModule.FileName,expected,StringComparison.OrdinalIgnoreCase)){
+                    child.Dispose();child=candidate;return true;
+                }
+            }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+            candidate.Dispose();
+        }
+        return false;
+    }
     public void Start(Profile profile,string password,bool localOnly=false){
         if(Running)throw new Exception("Serwer już działa.");
         if(child!=null){child.Dispose();child=null;}
@@ -38,7 +51,7 @@ class Server {
         string args=(localOnly?"+ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
             " -maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
-            WorkingDirectory=Store.Server,UseShellExecute=false});
+            WorkingDirectory=Store.Server,UseShellExecute=localOnly});
         Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;
     }
     // Windows HLDS uses console input records rather than a redirected pipe.

@@ -11,5 +11,5 @@ if ($LASTEXITCODE) {throw 'Tests did not compile'}
 if ($LASTEXITCODE) {throw 'Tests failed'}
 & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /INPUTCHARSET UTF8 installer\setup.nsi
 if ($LASTEXITCODE) {throw 'NSIS failed'}
-& $csc @flags /main:WindowsSmoke /out:dist/WindowsSmoke.exe 'src\*.cs' 'tests\WindowsSmoke.cs'
+& $csc @flags /target:winexe /main:WindowsSmoke /out:dist/WindowsSmoke.exe 'src\*.cs' 'tests\WindowsSmoke.cs'
 if ($LASTEXITCODE) {throw 'Windows smoke runner build failed'}

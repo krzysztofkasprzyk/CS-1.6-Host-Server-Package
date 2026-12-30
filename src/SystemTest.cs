@@ -11,6 +11,12 @@ static class SystemTest {
     public class Result {
         public string Name,Status,Note;
     }
+    public static void Cleanup(string folder){
+        for(int i=0;Directory.Exists(folder);i++){
+            try{Directory.Delete(folder,true);return;}
+            catch(IOException){if(i>=5)throw;Thread.Sleep(400*(1+i));}
+        }
+    }
     static void Copy(string from,string to){
         Directory.CreateDirectory(to);
         foreach(var f in new DirectoryInfo(from).EnumerateFileSystemInfos()){
@@ -26,7 +32,11 @@ static class SystemTest {
     }
     static Network.Reply Wait(Server host,Profile p){
         var watch=System.Diagnostics.Stopwatch.StartNew();
-        while(watch.Elapsed.TotalSeconds<45&&host.Running){
+        while(watch.Elapsed.TotalSeconds<45){
+            if(!host.Running&&!host.TryAdoptTestProcess()){
+                if(watch.Elapsed.TotalSeconds>6)throw new InvalidOperationException("HLDS exited");
+                Thread.Sleep(500);continue;
+            }
             try{
                 var reply=Network.Query("127.0.0.1:"+p.Port);
                 if(Matches(reply,p))return reply;
@@ -41,7 +51,9 @@ static class SystemTest {
         Func<string,Action,bool> check=(name,action)=>{
             progress(name);
             var row=new Result{Name=name,Status="PASS",Note=""};rows.Add(row);
-            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e.GetType().Name;return false;}
+            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e.GetType().Name;
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")Console.WriteLine("Check failed: "+e.Message);
+                return false;}
         };
         Action<string,string> skip=(name,reason)=>rows.Add(new Result{Name=name,Status="BLOCKED",Note=reason});
         bool platform=check("Windows 10/11 x64",()=>Require(Dependencies.Supported()));
@@ -92,7 +104,7 @@ static class SystemTest {
             }finally{
                 check("Zamknięcie testowego HLDS",server.Stop);
                 Store.TestServer=null;
-                if(!server.Running&&Directory.Exists(folder))check("Usunięcie kopii testowej",()=>Directory.Delete(folder,true));
+                if(!server.Running&&Directory.Exists(folder))check("Usunięcie kopii testowej",()=>Cleanup(folder));
             }
         }else skip("Sesja HLDS i restart","Wymagany Windows i zainstalowany HLDS.");
         skip("Zdalny gracz i VPN","Wymaga drugiego komputera.");
