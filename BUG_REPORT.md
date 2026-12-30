@@ -1,0 +1,17 @@
+# RC2 • wykryte problemy
+
+| ID | Priorytet | Objaw i przyczyna | Zmiana i zakres weryfikacji |
+|---|---|---|---|
+| 01 | P0 | Limit 32 MB blokował oficjalny instalator Radmin większy niż 50 MB | 96 MiB i przypięta suma. Rozmiar i skrót rzeczywistego pliku potwierdzone. |
+| 02 | P1 | Uszkodzony JSON powodował użycie ustawień domyślnych mimo dobrej kopii | Odzysk z .bak i zachowanie uszkodzonego oryginału. Testy pustego i błędnego pliku. |
+| 03 | P1 | Przerwanie między dwoma przeniesieniami addons pozostawiało pustą instalację | Stała nazwa przejściowa i odzyskanie katalogu przy starcie. Symulacja przerwy. |
+| 04 | P1 | Zajęty port wymagał ręcznej edycji przed ponowieniem | Napraw wszystko dla hosta sprawdza do 16 portów. Test zajętego i wolnego UDP. |
+| 05 | P1 | Zablokowany EXE mógł przerwać kontrolę PE wyjątkiem | Kontrola zwraca brak dostępu. Test blokady pliku. |
+| 06 | P1 | Brak rozpoznania flagi ochrony hasłem w A2S | Odczyt flagi i kontrola w teście izolowanym. Test bajtów pakietu, nie próba logowania. |
+| 07 | P2 | Stop i restart blokowały wątek okna podczas oczekiwania na HLDS | Obsługa asynchroniczna, blokada interakcji. Przegląd kodu, wymaga Windows. |
+| 08 | P2 | Zegar i dynamiczne kontrolki nie były zwalniane przy zmianach stron i zamykaniu | Dispose, ponowne otwarcia stron pod Mono. Nie jest to pełny pomiar wycieku. |
+| 09 | P1 | Ponowny instalator mógł zapisywać pliki podczas działania launchera | Mutex instalatora oraz sprawdzenie mutexu launchera. Kompilacja NSIS, próba równoległa blokowana do czasu Windows. |
+| 10 | P0 | Prawdziwy SteamCMD Linux 1797911874 kończy się SIGSEGV w emulacji i386 przy Loading Steam API | Otwarte ograniczenie środowiska. Aktualizacje pobrane, dwie próby różnych sposobów załadowania, brak potwierdzenia App 90. |
+| 11 | P2 | Nie wszystkie przerwane operacje są odwracalne | Otwarte. Istnieje odzyskiwanie profili i addons, ale brak pełnego rollbacku aktualizacji HLDS i instalatora. |
+
+Dziewięć poprawek w kodzie, dwie pozycje otwarte. Potwierdzenie pod Windows pozostaje osobnym kryterium.

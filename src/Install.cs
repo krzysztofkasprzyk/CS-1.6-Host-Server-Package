@@ -17,6 +17,11 @@ static class Install {
     }
     public static string Cmd{get{return Store.FileAt("SteamCMD/steamcmd.exe");}}
     public static bool Binary(string file){
+        try{return PeHeader(file);}
+        catch(IOException){return false;}
+        catch(UnauthorizedAccessException){return false;}
+    }
+    static bool PeHeader(string file){
         if(!File.Exists(file))return false;
         using(var r=new BinaryReader(File.Open(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))){
             if(r.BaseStream.Length<1024||r.ReadInt16()!=0x5a4d)return false;

@@ -19,7 +19,13 @@ for name in ["LICENSE", "THIRD_PARTY_LICENSES.md"]:
     shutil.copy(name, base / "Licenses")
 for name in ["COPYING", "friends.sma"]:
     shutil.copy(Path("plugins") / name, base / "Licenses")
-for name in ["COMPATIBILITY.md", "TROUBLESHOOTING.md", "TEST_REPORT.md"]:
+for name in [
+    "COMPATIBILITY.md",
+    "TROUBLESHOOTING.md",
+    "TEST_REPORT.md",
+    "dependencies.tsv",
+    "DEPENDENCIES.md",
+]:
     shutil.copy(name, base)
 shutil.copy(dist / "CS16-Friends-Setup.exe", base)
 shutil.copy(dist / "Friends.exe", base / "CS16-Friends-Portable")
@@ -27,7 +33,8 @@ for mode in ["Classic", "Competitive 5v5", "Casual"]:
     data = {"Version": 1, "Map": "de_dust2", "Mode": mode, "Port": 27015, "Slots": 10}
     (base / "Profiles" / (mode + ".json")).write_text(json.dumps(data), "utf8")
 (base / "Custom-Sounds/README.txt").write_text(
-    "Miejsce na własne nagrania. Przeciągnij WAV PCM 16 bit do zakładki Muzyka i efekty.", "utf8"
+    "Miejsce na własne nagrania. Przeciągnij WAV PCM 16 bit do zakładki Muzyka i efekty.",
+    "utf8",
 )
 font = Path("/usr/share/fonts/truetype/dejavu")
 if font.exists():
@@ -50,11 +57,11 @@ guides = {
             ),
             (
                 "Przygotuj grę",
-                "Zaloguj się do Steam. W kreatorze wybierz Mam grę lub Zainstaluj przez Steam. Gra wymaga osobnego zakupu. Po instalacji uruchom ją raz i zamknij, a następnie wybierz Znajdź automatycznie i Dalej.",
+                "Wybierz Pełna lub Gracz. Zostaw zaznaczone uruchomienie launchera. Dokończ instalację Steam, zaloguj się i zainstaluj posiadaną grę. Wróć do launchera i kliknij Wznów instalację.",
             ),
             (
                 "Wybierzcie jednego hosta",
-                "W domu wystarczy wspólny LAN. Przez Internet wszyscy instalują Radmin VPN z radmin-vpn.com i dołączają do jednej prywatnej sieci. Instalacja sterownika może wymagać administratora.",
+                "W LAN pomiń VPN. Przez Internet zaznacz Radmin VPN w instalatorze. Dokończ kreator sterownika i dołącz do prywatnej sieci grupy. Może być potrzebna zgoda administratora.",
             ),
             (
                 "Zacznijcie od dwóch osób",
@@ -75,7 +82,7 @@ guides = {
             ),
             (
                 "Wklej zaproszenie",
-                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Dołącz do znajomych, potem Wklej zaproszenie. Możesz też wpisać adres i hasło w osobnych polach. Test połączenia sprawdza UDP, nie hasło.",
+                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Graj ze znajomymi, potem Wklej zaproszenie. Możesz też wpisać adres i hasło w osobnych polach. Test połączenia sprawdza UDP, nie hasło.",
             ),
             (
                 "Kliknij POŁĄCZ",
@@ -117,7 +124,7 @@ guides = {
             ),
             (
                 "Pobieranie przerwane",
-                "Sprawdź Internet i wolne miejsce. Wybierz Stan i naprawa → Host → Weryfikuj przez Valve. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
+                "Sprawdź Internet i wolne miejsce. Wybierz Stan i naprawa → SteamCMD i HLDS → Weryfikuj przez Valve. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
             ),
             (
                 "Naprawa i usunięcie",

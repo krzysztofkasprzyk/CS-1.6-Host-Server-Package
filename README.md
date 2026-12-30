@@ -1,4 +1,4 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.1
+# CS 1.6 Friends Launcher • 0.2.0-rc.2
 
 [Instrukcja po polsku](README_PL.md) · [Audyt](AUDIT.md) · [Zgodność](COMPATIBILITY.md) · [Naprawa](TROUBLESHOOTING.md) · [Testy](TEST_REPORT.md)
 

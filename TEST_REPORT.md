@@ -1,13 +1,41 @@
-# Raport 0.2.0-rc.1
+# RC2 • raport testów
 
-Linux, Mono 6.12, Xvfb 1280×900. Bazowe 20 kontroli, następnie 44 w rozszerzonej serii (w tym 3 z lokalnym cache paczek). Źródła w tests/Tests.cs. Sprawdzono rzeczywisty ruch UDP z lokalnym symulatorem A2S i zajęty port. Dane testowe obejmują fikcyjny VDF, błędne JSON, nazwy, tryby, zakresy, protokół 47, jedenastego gracza, uszkodzony ZIP, ścieżki archiwum, syntetyczny nagłówek BSP, brak WAD, uszkodzony i nadmiernie duży WAV, konwersję ciszy, deduplikację i nieprawidłowy SteamID.
+Jednostką jest kontrola automatyczna albo nazwany scenariusz systemowy. Nie sumujemy przebiegów pośrednich. 93 PASS, 1 FAIL, 12 BLOCKED, 6 NOT RUN. Łącznie 112 pozycji, 94 wykonane. Natywny Windows 0. Wyniki lokalne w docs/rc2-checks.txt.
 
-Sprawdzono wypakowanie pobranych archiwów Windows Metamod-R i AMXX, sumy, usunięcie friends.amxx i ponowną instalację w folderze tymczasowym. Kompilacja Pawn bez ostrzeżeń (amxxpc 1.10.5474, Linux i386 przez QEMU). Nie wykonano DLL. Test GUI otwiera 12 pozycji menu. Cztery zrzuty z testów są w docs w archiwum źródłowym. Nie zweryfikowano każdego przycisku na Windows. actionlint jest kontrolą statyczną, nie wykonaniem workflow.
+## PASS
 
-## Próby wymagające Windows
+93 kontrole w tests/Tests.cs pod Mono 6.12, Xvfb 1366×768, Linux x86_64. Obejmują bazowe 44 z RC1 i dodatkowe 49. Wymagają FRIENDS_CACHE z trzema ZIP i FRIENDS_VENDOR z dwoma instalatorami oraz steamcmd.zip. Bez tych zmiennych testy zależne od cache są pomijane. Symulacja UDP A2S_INFO używa gniazd loopback, serwer odpowiada przygotowanymi pakietami. Syntetyczne próbki BSP i WAV służą kontroli walidatora. Naprawę AMXX wykonano na prawdziwych wypakowanych plikach bez ładowania DLL. Testy raportu potwierdzają FAIL i BLOCKED przy brakach, nie działanie gry.
 
-1. Czyste 10 i 11 x64, bez Pythona, Steam i admina, DPI 100–200%, ścieżki Łódź na D/E. Instalacja, naprawa, aktualizacja z 0.1.0, zachowanie danych po deinstalacji. Powtórzyć na dysku pełnym, tylko do odczytu i po restarcie podczas aktualizacji.
-2. Przerwać pobieranie, zamknąć okno w trakcie, odłączyć sieć i ponowić. Zweryfikować brak pojedynczego DLL, uszkodzony server.cfg, własne dodatki i uszkodzone mapy. Potwierdzić rollback lub udokumentować ręczne odzyskiwanie.
-3. Dwa launchery i dwukrotny Start. Tylko jeden proces na porcie. Awaria HLDS podczas gry, limit jednego restartu, zamknięcie i zmiana hosta.
-4. Dwa konta Steam, najpierw LAN, potem VPN przez CGNAT. Zweryfikować logowanie, ping, zaproszenie, zły klucz, pełny serwer, brakujące zasoby, zmianę hosta i trybu.
-5. Sprawdzić ładowanie metamod.dll przez -dll, moduły i logi AMXX, restrykcje broni, odrodzenia, zmianę wyposażenia, głos, rundy, pobranie WAV, priorytet, /mute i powrót do Classic. Do tego czasu wszystkie rozszerzenia są eksperymentalne.
+Dodatkowe kontrole wydania poza licznikiem obejmują kompilację C# i Pawn, NSIS, actionlint, Ruff, sumy SHA-256 i porównanie plików. Zrzuty GUI z Xvfb obejmują Start, Ustawienia, Tryby gry oraz Muzykę. Przetestowano nawigację 12 ekranów i wybrane przyciski. Instalatory producentów sprawdzono osslsigncode z pominięciem niedostępnego sprawdzenia CRL. Pełna kontrola podpisu przez WinVerifyTrust w aplikacji wymaga Windows.
+
+## FAIL
+
+F01. Prawdziwy SteamCMD Linux w QEMU i386 pobrał aktualizacje, po czym dwukrotnie przerwał pracę przy inicjalizacji Steam API. Nie pobrano katalogu HLDS. Nie jest to wynik testu Windows.
+
+## BLOCKED
+
+1. Czysty Windows 10 x64, instalacja bez Pythona i konta administratora.
+2. Czysty Windows 11 x64 i katalog na innym dysku.
+3. Aktualizacja z 0.1.0, RC1, naprawa i deinstalacja.
+4. Instalacja Steam, podpis i licencja App 10.
+5. Sterownik i usługa Radmin VPN z UAC.
+6. Windows SteamCMD i App 90.
+7. Rzeczywiste HLDS, A2S_INFO, A2S_PLAYER, hasło i limit.
+8. Zmiana mapy, restart rundy, restart i zamknięcie HLDS.
+9. Ładowanie Metamod, AMXX i Friends, zmiana trybu i powrót do Classic.
+10. Prawdziwy klient na hoście.
+11. Drugi niezależny klient LAN.
+12. Drugi komputer przez VPN i CGNAT.
+
+## NOT RUN
+
+1. Długotrwałe obciążenie i pomiar wycieków.
+2. Zmiany Wi-Fi, uśpienie, odłączenie VPN w meczu.
+3. Windows DPI 125%, 150% i 200%.
+4. Pełny dysk i reset zasilania w trakcie aktualizacji.
+5. Równoległe instalatory, wieloklik, zamknięcie podczas pobierania w Windows.
+6. Pełny mecz dziesięcioosobowy, efekty, wszystkie ograniczenia broni i zmiana hosta.
+
+## Test lokalny
+
+Po instalacji HLDS zatrzymaj zwykły serwer. W Diagnostyce kliknij Uruchom pełny test systemu. Test wymaga miejsca na drugą kopię HLDS i korzysta z portu lokalnego. Sprawdza pliki, odpowiedź, mapę, listę graczy, znacznik inicjalizacji własnego pluginu przy zainstalowanych dodatkach i powrót do Classic. HTML i JSON trafiają do %LOCALAPPDATA%\\Friends16. Test nie symuluje logowania i nie potwierdza połączenia z Internetu. Brak opcjonalnych komponentów może dać FAIL dla danego składnika bez blokowania gry Classic.

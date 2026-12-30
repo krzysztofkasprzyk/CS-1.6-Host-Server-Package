@@ -1,0 +1,24 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Web.Script.Serialization;
+
+// Manual CI job only. Never points at the interactive user's data.
+class WindowsSmoke {
+    public static int Main(){
+        if(!Dependencies.Supported())return 2;
+        Store.Root=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"FriendsSmoke-"+Guid.NewGuid().ToString("N"))).FullName;
+        try{
+            try{
+                Install.Storage(true);
+                Install.Run(Console.WriteLine);
+                Extensions.Install(Console.WriteLine);
+            }catch(Exception e){Console.WriteLine("Bootstrap failed: "+e.GetType().Name);}
+            string report=SystemTest.Run(Console.WriteLine);
+            File.Copy(report,"dist/system-test.html",true);
+            File.Copy(Path.ChangeExtension(report,"json"),"dist/system-test.json",true);
+            var results=new JavaScriptSerializer().Deserialize<SystemTest.Result[]>(File.ReadAllText("dist/system-test.json"));
+            return results.Any(r=>r.Status!="PASS"&&!r.Name.StartsWith("Steam i CS")&&!r.Name.StartsWith("Zdalny"))?1:0;
+        }finally{Directory.Delete(Store.Root,true);}
+    }
+}

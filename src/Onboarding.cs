@@ -60,6 +60,7 @@ public partial class App {
             var output=Output();
             var p=Current();
             Install.Storage(hosting);
+            if(client&&Steam.Find()!=null&&!Install.Binary(Path.Combine(Steam.Find(),"steam.exe")))throw new Exception("Plik Steam jest zajęty lub uszkodzony. Zakończ aktualizację Steam i ponów próbę.");
             if(client&&Steam.Find()==null&&await Task.Run(()=>Dependencies.SetupVendor("Steam",output.Report))){Reboot();return;}
             if(vpn&&!Dependencies.HasVpn()){
                 if(MessageBox.Show("Zainstalować Radmin VPN firmy Famatech? Instalator poprosi o akceptację licencji i może wymagać zgody administratora na sterownik sieciowy.","Prywatna sieć znajomych",MessageBoxButtons.YesNo)!=DialogResult.Yes){
@@ -161,7 +162,7 @@ public partial class App {
         Line("VPN   /   "+(Dependencies.HasVpn()?"wykryty":"opcjonalny")+"   •   Profil   /   "+mode.Text);
         Row(role,useVpn);
         Row(Btn("NAPRAW WSZYSTKO",()=>Provision(true),true),Btn("Steam i CS",Wizard));
-        Row(Btn("SteamCMD i HLDS",Setup),Btn("Dodatki",Plugins));
+        Row(Btn("SteamCMD i HLDS",()=>Health(true)),Btn("Dodatki",Plugins));
         Row(Btn("Mapy",Maps),Btn("Muzyka",Music));
         Row(Btn("Sieć VPN",NetworkPage),Btn("Sprawdź ponownie",Components));
         TestButton();

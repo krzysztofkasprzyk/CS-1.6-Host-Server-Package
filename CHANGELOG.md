@@ -1,3 +1,7 @@
+# 0.2.0-rc.2
+
+Instalator z wyborem roli, osadzony manifest, kontrola producenta Steam i Radmin VPN, wznowienie konfiguracji, naprawa profilu, awaryjne odzyskanie dodatków, panel sieci, uproszczony Start, lokalny test HTML/JSON i opcjonalny WindowsSmoke. Nadal brak potwierdzenia rozgrywki.
+
 # 0.2.0-rc.1
 
 Kontrola UDP, naprawa hosta i klienta, profile i walidacja, import map ZIP, WAV, opcjonalne AMXX, zrzuty GUI i testy regresji. Wymaga prób na Windows.

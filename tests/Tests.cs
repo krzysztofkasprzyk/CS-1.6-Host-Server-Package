@@ -149,6 +149,8 @@ class Tests {
                 Extensions.Install(x=>{});
                 Check(Extensions.Ready(),"repair changed dependency");
             }
+            using(var locked=File.Open(wav,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+                Check(!Install.Binary(wav),"locked file does not crash discovery");
             string original=Store.Server;
             Store.TestServer=Path.Combine(root,"testserver");
             Check(Task.Run(()=>Store.Server).Result==original&&Store.Server!=original,"test path isolation");
@@ -175,7 +177,17 @@ class Tests {
                         }
                     }
                 }
-                Check(buttons.Count==12,"navigation smoke");app.Close();
+                Check(buttons.Count==12,"navigation smoke");
+                var page=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill);
+                buttons.First(x=>x.Text=="Start").PerformClick();
+                Check(page.Controls.OfType<Button>().Count(x=>x.Width>300)==3,"three main actions");
+                page.Controls.OfType<Button>().First(x=>x.Text=="SPRAWDŹ I NAPRAW").PerformClick();
+                Check(page.Controls.OfType<Button>().Any(x=>x.Text=="URUCHOM PEŁNY TEST SYSTEMU"),"runner available");
+                page.Controls.OfType<Button>().First(x=>x.Text=="Sieć VPN").PerformClick();
+                Check(page.Controls.OfType<Button>().Any(x=>x.Text=="Zainstaluj VPN"),"VPN panel");
+                buttons.First(x=>x.Text=="Ustawienia").PerformClick();
+                Check(page.Controls.OfType<ComboBox>().Any(x=>x.SelectedIndex==0&&x.Items.Count==4),"default full setup");
+                app.Close();
             }
             Console.WriteLine(count+" passed");
         }finally{Directory.Delete(root,true);}

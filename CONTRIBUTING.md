@@ -27,3 +27,5 @@ git push origin --tags
 ```
 
 W oryginalnym lokalnym repozytorium bez zdalnego origin pomiń pierwsze trzy polecenia. Sprawdź prywatność i stan Actions przed dystrybucją. Nie dodawaj folderów danych do Git.
+
+RC2 zawiera tests/WindowsSmoke.cs. Po publikacji prywatnej uruchom ręcznie workflow Windows MVP z opcją hlds. Tylko ten przebieg pobiera App 90 oraz testuje lokalny proces. Instalacja odbywa się w nowym katalogu tymczasowym. Raporty trafiają do artefaktu hlds-report. WindowsSmoke.exe jest narzędziem CI. W paczce graczy ten sam test uruchamia się przez Diagnostykę po zainstalowaniu serwera. W CI brak klienta Steam i drugiego gracza nie blokuje sprawdzenia HLDS.

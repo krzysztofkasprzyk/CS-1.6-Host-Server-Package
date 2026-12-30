@@ -1,0 +1,94 @@
+OK no Steam or HLDS
+OK incomplete client
+OK external Steam library + Unicode
+OK private defaults
+OK backup + roundtrip
+OK secret excluded
+OK damaged JSON
+OK truncated download
+OK password injection
+OK unsafe map
+OK new schema
+OK default port
+OK 127.0.0.1 +exec
+OK 127.1
+OK 1.2.3.4:65536
+OK 1.2.3.4:0
+OK occupied port
+OK UDP A2S challenge and reply
+OK truncated packet
+OK legacy 5v5 upgrade
+OK hostname injection
+OK negative money
+OK dot decimal
+OK audio dependencies
+OK legacy protocol
+OK eleventh player
+OK path traversal
+OK reserved device
+OK dll in map
+OK damaged zip
+OK bad BSP
+OK BSP header import
+OK no overwrite
+OK missing WAD
+OK broken WAV
+OK WAV size
+OK WAV downmix trim dedup
+OK SteamID restriction
+OK WAV start outside track
+OK damaged EXE
+OK pinned AMXX + Metamod packages
+OK missing plugin
+OK repair plugin
+OK dependency schema
+OK Radmin allowed download size
+OK player vs host space
+OK reject insecure origin
+OK VPN vendor
+OK Radmin bootstrap SHA
+OK Radmin actual PE
+OK Radmin verified cache reuse
+OK Steam bootstrap SHA
+OK Steam actual PE
+OK Steam verified cache reuse
+OK SteamCMD bootstrap SHA
+OK SteamCMD verified cache reuse
+OK invalid encoding
+OK restore config
+OK preserve corrupt original
+OK empty profile
+OK recover empty config
+OK UDP fallback
+OK free port preserved
+OK runner accepts matching response
+OK reject unprotected instance
+OK reject wrong map
+OK A2S password field
+OK recover interrupted addons move
+OK modified plugin dependency
+OK repair changed dependency
+OK locked file does not crash discovery
+OK test path isolation
+OK HTML JSON missing server
+OK diagnostic privacy
+OK runner preserves configuration
+OK mode Classic
+OK mode Competitive 5v5
+OK mode Casual
+OK mode Low Gravity
+OK mode Only AWP
+OK mode Only Deagle
+OK mode Only Pistols
+OK mode Knife Only
+OK mode Random Weapons
+OK mode Only Headshots
+OK mode One Shot One Kill
+OK mode Team Deathmatch
+OK mode GunGame
+OK navigation smoke
+OK three main actions
+OK runner available
+OK VPN panel
+OK default full setup
+93 passed

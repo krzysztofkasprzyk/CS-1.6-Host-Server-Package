@@ -2,7 +2,7 @@
 
 | Objaw | Rozwiązanie |
 |---|---|
-| Brak Steam, validation rejected, invalid protocol lub version mismatch | Zaloguj się na konto z grą, wyjdź z wersji beta, zaktualizuj Steam i grę. Host wybiera Stan i naprawa → Host → Weryfikuj przez Valve. |
+| Brak Steam, validation rejected, invalid protocol lub version mismatch | Zaloguj się na konto z grą, wyjdź z wersji beta, zaktualizuj Steam i grę. Host wybiera Stan i naprawa → SteamCMD i HLDS → Weryfikuj przez Valve. |
 | Connection timed out, failed after 4 retries, server not responding | Host sprawdza mapę i ping na Start. Gracz wkleja aktualne zaproszenie i wybiera Test połączenia. Wynik UDP potwierdza tylko tę trasę w chwili testu. |
 | LAN servers restricted | Uruchom serwer z launchera z sv_lan 0. Upewnij się, że nie działa drugi serwer. |
 | Nieprawidłowe hasło, serwer pełny | Poproś o nowe zaproszenie po restarcie. Przy 10 graczach poczekaj na zwolnienie miejsca. |
