@@ -1,3 +1,11 @@
+# RC3 • wyniki GitHub Actions
+
+[Windows Server 2025, kompilacja i instalacja](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52768557720) • sukces. Natywna kompilacja z main, 79 kontroli bez opcjonalnego cache, cicha instalacja, porównanie pliku, ponowna instalacja i deinstalacja. Na Dysku znajduje się osobny build RC3 z Linuksa skompilowany wobec referencji Microsoft. Wciąż potrzebna jest próba tego konkretnego instalatora na komputerze gracza.
+
+[Test z prawdziwym HLDS](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52768557168) • niepowodzenie. SteamCMD potwierdził instalację App 90. Kontrola plików serwera, dodatków i kopii przeszła. Nie uzyskano zgodnej odpowiedzi A2S_INFO dla Classic w 45 s. Nie rozstrzygnięto, czy nie przyszła odpowiedź, czy pola różniły się od oczekiwanych. Kolejne uruchomienia zgłosiły zajęty port. Przy sprzątaniu dostęp do crashhandler.dll był zablokowany. Raport odnotował też oczekiwany brak klienta na runnerze. Brak potwierdzenia załadowania pluginu i gry dwóch osób.
+
+Do pierwszej próby wybierz zwykły Start → Uruchom własny serwer, Classic, de_dust2. Nie powtarzaj w pętli pełnego testu. Jeśli nie ma pingu, zapisz komunikat, widok konsoli bez haseł i liczbę procesów hlds.exe po zatrzymaniu.
+
 # RC3 • zgodność .NET Framework
 
 Zgłoszenie z Windows potwierdziło błąd uruchamiania RC2. W metadanych EXE wskazano String.Split(char, StringSplitOptions), niedostępne w .NET Framework. Test scripts/check-api.sh odrzucił RC2 i zaakceptował plik Friends.exe wypakowany z NSIS RC3. Kompilacja przeciwko Microsoft.NETFramework.ReferenceAssemblies.net45 1.0.3 wykryła również problem IDisposable w starszym API certyfikatów. Po poprawce 93 kontrole pod Mono przeszły. Natywny test RC3 czeka na wynik. Poniżej historyczny raport RC2.

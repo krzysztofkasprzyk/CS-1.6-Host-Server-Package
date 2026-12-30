@@ -4,7 +4,7 @@
 
 **Wydanie testowe · v0.2.0-rc.3 · Windows 10/11 x64 · interfejs polski**
 
-> RC3 usuwa niezgodne wywołanie String.Split wykryte w RC2 na Windows. Czekamy na potwierdzenie uruchomienia poprawki oraz ukończenie rundy przez dwie osoby. Instalator nie jest podpisany.
+> RC3 usuwa niezgodne wywołanie String.Split wykryte w RC2 na Windows. [Budowa i instalacja na Windows Server przeszły](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52768557720). [Próba z HLDS](TEST_REPORT.md) nie potwierdziła gotowości serwera. Czekamy na test na komputerze gracza. Instalator nie jest podpisany.
 
 [Instrukcja gracza i hosta](README_PL.md) · [Test na Windows](docs/TEST-WINDOWS.txt) · [Rozwiązywanie problemów](TROUBLESHOOTING.md) · [Historia wydań](CHANGELOG.md)
 
