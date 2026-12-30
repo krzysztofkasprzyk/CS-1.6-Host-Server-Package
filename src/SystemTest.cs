@@ -15,6 +15,7 @@ static class SystemTest {
         for(int i=0;Directory.Exists(folder);i++){
             try{Directory.Delete(folder,true);return;}
             catch(IOException){if(i>=5)throw;Thread.Sleep(400*(1+i));}
+            catch(UnauthorizedAccessException){if(i>=5)throw;Thread.Sleep(400*(1+i));}
         }
     }
     static void Copy(string from,string to){
@@ -31,6 +32,7 @@ static class SystemTest {
         return r.Protocol==48&&r.Capacity==p.Slots&&r.Name==p.Name&&r.Map==p.Map&&r.Password==1;
     }
     static Network.Reply Wait(Server host,Profile p){
+        string detail="Brak odpowiedzi UDP.";bool received=false;
         var watch=System.Diagnostics.Stopwatch.StartNew();
         while(watch.Elapsed.TotalSeconds<45){
             if(!host.Running&&!host.TryAdoptTestProcess()){
@@ -40,10 +42,15 @@ static class SystemTest {
             try{
                 var reply=Network.Query("127.0.0.1:"+p.Port);
                 if(Matches(reply,p))return reply;
-            }catch(SocketException){}catch(IOException){}
+                received=true;
+                detail="Odpowiedź A2S: protokół "+reply.Protocol+", miejsca "+reply.Capacity+", mapa "+reply.Map+", nazwa zgodna "+(p.Name==reply.Name)+", ochrona "+reply.Password;
+            }catch(SocketException e){if(!received)detail="UDP: "+e.SocketErrorCode;}
+            catch(IOException){detail="Niepełna odpowiedź A2S.";}
+            catch(InvalidDataException){detail="Niezgodna odpowiedź A2S.";}
             Thread.Sleep(500);
         }
-        throw new Exception("Brak zgodnej odpowiedzi HLDS w ciągu 45 s.");
+        var binds=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
+        throw new TimeoutException(detail+" Port "+p.Port+" nasłuchuje: "+binds.Any(x=>x.Port==p.Port));
     }
     static void Require(bool ok){if(!ok)throw new InvalidDataException();}
     public static string Run(Action<string> progress){
@@ -51,7 +58,7 @@ static class SystemTest {
         Func<string,Action,bool> check=(name,action)=>{
             progress(name);
             var row=new Result{Name=name,Status="PASS",Note=""};rows.Add(row);
-            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e.GetType().Name;
+            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e is TimeoutException?e.Message:e.GetType().Name;
                 if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")Console.WriteLine("Check failed: "+e.Message);
                 return false;}
         };
@@ -60,7 +67,11 @@ static class SystemTest {
         check("Steam i CS 1.6",()=>Require(Steam.ValidClient(Steam.Detect(Steam.Find()))));
         check("SteamCMD • nagłówek PE",()=>Require(Install.Binary(Install.Cmd)));
         bool ready=check("HLDS • pliki",()=>Require(Install.Ready()));
-        bool mods=check("Zestaw Metamod / AMXX / Friends",()=>Require(Extensions.Ready()));
+        bool mods=Extensions.Ready();
+        if(mods)check("Zestaw Metamod / AMXX / Friends",()=>Require(Extensions.Ready()));
+        else if(Directory.Exists(Extensions.Addons)&&Directory.EnumerateFileSystemEntries(Extensions.Addons).Any())
+            check("Zestaw Metamod / AMXX / Friends",()=>Require(false));
+        else rows.Add(new Result{Name="Metamod / AMXX",Status="OPCJONALNE",Note="Classic działa bez dodatków."});
         check("Profil startowy",()=>{var path=Store.FileAt("profile.json");if(File.Exists(path))Profile.Read(path);else new Profile().Check();});
         if(ready&&platform){
             string folder=Store.FileAt("Test-"+Guid.NewGuid().ToString("N"));
@@ -71,7 +82,7 @@ static class SystemTest {
                 Store.TestServer=folder;
                 if(copy){
                     var p=new Profile{Name="Friends-"+Guid.NewGuid().ToString("N").Substring(0,8)};
-                    using(var s=new UdpClient(new IPEndPoint(IPAddress.Loopback,0)))p.Port=((IPEndPoint)s.Client.LocalEndPoint).Port;
+                    p.Port=Network.Available(27025);
                     string key=Store.Password();
                     bool ok=check("Classic • de_dust2 • hasło • limit 10 • A2S_INFO",()=>{
                         MapsIO.Check(p.Map);server.Start(p,key,true);Wait(server,p);
@@ -85,7 +96,7 @@ static class SystemTest {
                     }else skip("Lista graczy i zmiana mapy","Nieudany start.");
                     check("Zatrzymanie",()=>{server.Stop();Require(!server.Running);});
                     p.Map="de_dust2";
-                    if(mods){
+                    if(mods&&ok){
                         p.Mode="Only AWP";
                         check("Only AWP • ładowanie pluginu",()=>{
                             server.Start(p,key,true);Wait(server,p);
@@ -94,9 +105,10 @@ static class SystemTest {
                             Require(File.ReadAllText(marker).Trim()=="rc2 4");
                         });
                         check("Zatrzymanie AMXX",server.Stop);
-                    }else skip("Start AMXX","Brak dodatków.");
+                    }else skip("Start AMXX",mods?"Najpierw sprawdź Classic.":"Brak dodatków.");
                     p.Mode="Classic";
-                    check("Restart i powrót do Classic",()=>{
+                    if(!ok)skip("Restart i powrót do Classic","Najpierw sprawdź Classic.");
+                    else check("Restart i powrót do Classic",()=>{
                         server.Start(p,key,true);Wait(server,p);
                         Require(!File.Exists(Path.Combine(Store.Mod,"friends-ready.txt")));
                     });

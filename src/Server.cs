@@ -48,8 +48,8 @@ class Server {
             Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
         }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args=(localOnly?"+ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -port "+profile.Port+
-            " -maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
+        string args=(localOnly?"+ip 127.0.0.1 ":"")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -nomaster -norestart -port "+profile.Port+
+            " +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
             WorkingDirectory=Store.Server,UseShellExecute=localOnly});
         Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;
@@ -77,6 +77,20 @@ class Server {
         }finally{FreeConsole();}
     }
     public void Stop(){
+        StopChild();
+        // Only a private diagnostic copy may own a relaunched engine.
+        if(Store.TestServer!=null){
+            string expected=Path.GetFullPath(Path.Combine(Store.TestServer,"hlds.exe"));
+            foreach(var candidate in Process.GetProcessesByName("hlds"))using(candidate){
+                try{
+                    if(String.Equals(candidate.MainModule.FileName,expected,StringComparison.OrdinalIgnoreCase)){
+                        candidate.Kill();candidate.WaitForExit(5000);
+                    }
+                }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+            }
+        }
+    }
+    void StopChild(){
         if(child==null)return;
         if(!Running){child.Dispose();child=null;return;}
         try{Command("quit");}catch(Exception){if(!Running){child.Dispose();child=null;return;}}

@@ -23,6 +23,7 @@ class WindowsSmoke {
         }finally{
             try{SystemTest.Cleanup(Store.Root);}
             catch(IOException){Console.WriteLine("Temporary directory locked. Runner will discard it.");}
+            catch(UnauthorizedAccessException){Console.WriteLine("Temporary directory in use.");}
         }
     }
 }
