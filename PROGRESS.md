@@ -14,3 +14,4 @@ RC2 • zachowano tag i zweryfikowano trzy sumy RC1. Brak runnera Windows i odmo
 RC2 • 88 kontroli Mono/Xvfb z cache. Dodano kreator ról, tryb --system-test, raporty i izolowaną kopię HLDS oraz znacznik inicjalizacji pluginu. Sprawdzono cztery zrzuty GUI przy 1366×768.
 RC2 • 93 PASS z cache oraz 1 FAIL SteamCMD Linux, 12 BLOCKED, 6 NOT RUN. Następny krok to workflow Windows MVP z opcją hlds i test dwóch kont. Szczegóły w TEST_REPORT.md oraz BUG_REPORT.md. Nie promować do stabilnej.
 RC3 • błąd startowy zgłoszony na Windows dla RC2, usunięto odwołanie w EXE. Test negatywny RC2 i pozytywny RC3, 93 kontrole Mono. Następne kroki w docs/TEST-WINDOWS.txt. Użytkownik wskazał repozytorium CS-1.6-Host-Server-Package. Zdalny origin ustawiony.
+GitHub • wypchnięto historię i tagi do wskazanego repozytorium po zgodzie na publikację. Pierwszy Windows Runner zaliczył 79 kontroli, NSIS nie rozpoznał ścieżki z ukośnikiem. Poprawiono ścieżki instalatora.

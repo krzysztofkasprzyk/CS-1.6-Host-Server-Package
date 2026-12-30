@@ -4,7 +4,7 @@ RequestExecutionLevel user
 !define APP "CS 1.6 Friends Launcher"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
 Name "${APP} 0.2.0-rc.3"
-OutFile "../dist/CS16-Friends-Setup.exe"
+OutFile "..\dist\CS16-Friends-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 BrandingText "Friends   /   0.2.0-rc.3"
@@ -101,10 +101,10 @@ Section
  Abort
  install:
  SetOutPath "$INSTDIR"
- File "../dist/Friends.exe"
- File /oname=Friends-License.txt "../LICENSE"
- File /oname=Friends-Plugin.sma "../plugins/friends.sma"
- File /oname=Friends-GPL.txt "../plugins/COPYING"
+ File "..\dist\Friends.exe"
+ File /oname=Friends-License.txt "..\LICENSE"
+ File /oname=Friends-Plugin.sma "..\plugins\friends.sma"
+ File /oname=Friends-GPL.txt "..\plugins\COPYING"
  WriteUninstaller "$INSTDIR\Uninstall-Friends.exe"
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
