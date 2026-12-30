@@ -1,3 +1,7 @@
+# 0.2.0-rc.6
+
+P0. Na Windows po uruchomieniu klienta pojawiło się Unable to initialize Steam w HLDS oraz okno asercji filesystem_stdio.dll. RC5 kontrolował wyłącznie port gry. Nie potwierdzono, czy przyczyną był konflikt portu pomocniczego, poprzedni proces czy stan plików serwera. Wymagany test na komputerze zgłaszającego.
+
 # 0.2.0-rc.5
 
 RC4 pomijał wybór cstrike.exe przy obecności hl.exe. Po wywołaniu Process.Start brakowało kontroli procesu. Pola wyboru miały domyślną wysokość Windows mimo skalowania czcionki. W RC5 poprawiono te trzy miejsca. Powód braku startu konkretnej gry pozostaje do sprawdzenia.

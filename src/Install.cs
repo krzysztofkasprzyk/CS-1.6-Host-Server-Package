@@ -40,6 +40,7 @@ static class Install {
                 throw new Exception("Inna suma SteamCMD. Pobieranie zatrzymano. Sprawdź aktualizację launchera.");
     }
     public static void Run(Action<string> progress){
+        Server.CheckStopped();
         Directory.CreateDirectory(Store.Server);
         string dir=Directory.CreateDirectory(Store.FileAt("SteamCMD")).FullName;
         string exe=Path.Combine(dir,"steamcmd.exe"),zip=exe+".zip";

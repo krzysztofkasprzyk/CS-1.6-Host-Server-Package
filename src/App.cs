@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.0.5")]
+[assembly:AssemblyVersion("0.2.0.6")]
 
 public partial class App:Form {
     FlowLayoutPanel nav=new FlowLayoutPanel(),body=new FlowLayoutPanel();
@@ -37,7 +37,7 @@ public partial class App:Form {
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.5";StartPosition=FormStartPosition.CenterScreen;
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.6";StartPosition=FormStartPosition.CenterScreen;
         Chrome();
         foreach(var c in new[]{ip,map,mode})c.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(Profile.Modes);
@@ -45,7 +45,7 @@ public partial class App:Form {
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.5   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.6   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
@@ -53,7 +53,7 @@ public partial class App:Form {
         var savedGame=game;game=GameLibrary.Resolve(game);chosen=GameLibrary.Preferred(game,savedGame);
         if(game==null||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--full"||a=="--host"||a=="--player"))Wizard();
         else Home();
-        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.5");
+        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.6");
         Shown+=(s,e)=>{LayoutRows();if(game==null)ScanGame(false);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
         timer.Tick+=(s,e)=>Safe(TickServer);timer.Start();
@@ -209,6 +209,7 @@ public partial class App:Form {
             Row(switches["LAN"]);Line("LAN ogranicza grę do sieci lokalnej. Przy grze przez VPN zostaw wyłączone.");
             Row(Btn("Nowe hasło",()=>{password.Text=Store.Password();status.Text="Wygenerowano nowe hasło."; }),restart);
             Row(Btn("Sprawdź HLDS",Setup),Btn("Ustawienia sieci",NetworkPage));
+            Row(Btn("Napraw pliki HLDS",()=>Repair(true,false,false,true)));
         }
     }
     void CopyInvite(){
@@ -222,9 +223,13 @@ public partial class App:Form {
         try{
             if(!host.Running){
                 if(wasRunning){
-                    responding=false;generation++;
+                    bool hadResponse=responding;responding=false;generation++;
                     wasRunning=false;
-                    if(restart.Checked&&retries++==0&&!busy){host.Start(host.Active,host.Secret);wasRunning=true;}
+                    if((DateTime.UtcNow-host.Started).TotalSeconds<30&&!hadResponse){
+                        Host();status.Text="HLDS zakończył pracę podczas startu.";
+                        if(MessageBox.Show(this,"Serwer zamknął się podczas startu. Jeśli widzisz „Unable to initialize Steam”, zamknij poprzednie okna HLDS i grę. Sprawdź pliki serwera przez SteamCMD. Klient Steam nie zostanie zainstalowany.\n\nSprawdzić teraz pliki HLDS przez Valve?","Przerwany start HLDS",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes)Repair(true,false,false,true);
+                    }
+                    else if(restart.Checked&&retries++==0&&!busy){host.Start(host.Active,host.Secret);wasRunning=true;}
                     else{status.Text="HLDS zakończył pracę. Sprawdź dziennik serwera.";Home();}
                 }
                 return;

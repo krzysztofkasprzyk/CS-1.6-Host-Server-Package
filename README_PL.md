@@ -1,4 +1,4 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.5
+# CS 1.6 Friends Launcher • 0.2.0-rc.6
 
 Wydanie testowe na Windows 10/11 x64. Wymaga systemowego .NET Framework 4.5 lub nowszego, docelowo 4.8. Gracze nie potrzebują Pythona. Zobacz [wyniki i testy do wykonania](TEST_REPORT.md).
 

@@ -7,6 +7,29 @@ using System.Linq;
 class Server {
     Process child;
     public DateTime Started;
+    public int SteamPort {get;private set;}
+    public static int SelectSteamPort(int gamePort,int first=26900){
+        for(int i=0;i<32&&first+i<=65535;i++){
+            int candidate=first+i;
+            if(candidate==gamePort)continue;
+            try{Network.Free(candidate);return candidate;}
+            catch(System.Net.Sockets.SocketException){}
+        }
+        throw new IOException("Brak wolnego portu pomocniczego Steam. Zamknij poprzedni serwer HLDS i spróbuj ponownie.");
+    }
+    public static bool SameServerRunning(){
+        if(!Dependencies.Windows)return false;
+        string expected=Path.GetFullPath(Path.Combine(Store.Server,"hlds.exe"));
+        bool found=false;
+        foreach(var p in Process.GetProcessesByName("hlds"))using(p){
+            try{if(String.Equals(p.MainModule.FileName,expected,StringComparison.OrdinalIgnoreCase))found=true;}
+            catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+        }
+        return found;
+    }
+    public static void CheckStopped(){
+        if(SameServerRunning())throw new InvalidOperationException("HLDS z tego folderu nadal działa. Zamknij poprzednią konsolę serwera i ewentualne okno błędu, potem spróbuj ponownie.");
+    }
     DateTime sample;
     TimeSpan previous;
     public string Metrics(){
@@ -35,11 +58,13 @@ class Server {
     public void Start(Profile profile,string password,bool localOnly=false){
         if(Running)throw new Exception("Serwer już działa.");
         if(child!=null){child.Dispose();child=null;}
+        CheckStopped();
         string config=profile.Config(password);
         if(!Install.Ready()||!File.Exists(Path.Combine(Store.Mod,"maps",profile.Map+".bsp")))
             throw new Exception("Brakuje serwera lub mapy. Użyj instalacji HLDS.");
         MapsIO.Check(profile.Map);
         Network.Free(profile.Port);
+        SteamPort=SelectSteamPort(profile.Port);
         File.Delete(Path.Combine(Store.Mod,"friends-ready.txt"));
         if(Extensions.Needed(profile)){
             if(!Extensions.Ready())throw new Exception("Napraw dodatki przed startem.");
@@ -48,8 +73,9 @@ class Server {
             Store.Write(Path.Combine(Store.Mod,"friends-mode.txt"),profile.ModeIndex+"\n"+String.Join("\n",lines)+"\n");
         }
         Store.Write(Path.Combine(Store.Mod,"friends.cfg"),config);
-        string args=(localOnly?"-condebug +ip 127.0.0.1 ":"-nomaster ")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -norestart -port "+profile.Port+
+        string args=(localOnly?"-condebug +ip 127.0.0.1 ":"-nomaster ")+(Extensions.Needed(profile)?"-dll addons/metamod/metamod.dll ":"")+"-console -game cstrike -strictportbind -norestart -sport "+SteamPort+" -port "+profile.Port+
             " +sv_lan "+(profile.LAN?"1":"0")+" +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
+        Store.Log("HLDS UDP "+profile.Port+" Steam UDP "+SteamPort+" LAN "+profile.LAN);
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
             WorkingDirectory=Store.Server,UseShellExecute=localOnly});
         Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;

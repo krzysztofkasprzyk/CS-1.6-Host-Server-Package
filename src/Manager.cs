@@ -159,6 +159,11 @@ public partial class App {
                 var p=Current();Line("Dodatki   /   "+(!Extensions.Needed(p)?"niewymagane":Extensions.Ready()?"obecne":"wymagają naprawy"));
                 MapsIO.Check(p.Map);Line("Mapa i wpisy RES   /   OK");
             }catch(Exception e){Line(e.Message);}
+            try{
+                if(!host.Running)Server.CheckStopped();
+                int sport=host.Running?host.SteamPort:Server.SelectSteamPort((int)port.Value);
+                Line("Port pomocniczy Steam   /   UDP "+sport+(sport!=26900?"   •   port zastępczy":""));
+            }catch(Exception e){Line(e.Message);}
             try{if(!host.Running)Network.Free((int)port.Value);Line(host.Running?(responding?"UDP odpowiada":"Brak odpowiedzi"):"Port UDP wolny");}
             catch(SocketException){Line("Port UDP zajęty. Zmień port w Trybach gry.");}
         }

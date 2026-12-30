@@ -1,3 +1,7 @@
+# 0.2.0-rc.6
+
+Kontrola portu pomocniczego Steam UDP niezależnie od portu gry. Sprawdzenie poprzedniego procesu z tej samej lokalizacji przed uruchomieniem i walidacją SteamCMD. Opcja naprawy plików w panelu hosta. Bez automatycznego restartu po wczesnym nieudanym starcie.
+
 # 0.2.0-rc.5
 
 Wybór właściwego pliku lokalnego klienta, obserwacja procesu do 20 s po jego starcie oraz poprawione wysokości pól i układ na wąskich ekranach.

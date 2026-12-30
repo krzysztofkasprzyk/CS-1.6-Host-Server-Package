@@ -1,3 +1,14 @@
+# 0.2.0-rc.6
+
+## HLDS • Unable to initialize Steam
+
+1. Kliknij Przerwij w oknie błędu HLDS. Zamknij grę i poprzednie konsole tego serwera.
+2. Wybierz **Hostuj serwer → Napraw pliki HLDS** i poczekaj na weryfikację przez SteamCMD. Zachowaj kopię własnych zmian w plikach Valve.
+3. Wybierz Classic i de_dust2. Uruchom sam serwer. Po potwierdzeniu odpowiedzi UDP kliknij Graj u siebie.
+4. Gdy problem wraca, zatrzymaj HLDS i wybierz **Diagnostyka → Uruchom pełny test systemu**. Przekaż raport, bez haseł i zaproszeń. Nie pobieraj osobnych DLL. LAN również wymaga bibliotek serwerowych Valve.
+
+Port pomocniczy wybierany jest od 26900 UDP. Nie przekierowuj go na routerze. Wybór -sport oparto na [kodzie porównawczym ReHLDS](https://github.com/rehlds/ReHLDS/blob/master/rehlds/engine/sv_steam3.cpp). Projekt nadal używa HLDS Valve.
+
 # 0.2.0-rc.5
 
 Jeśli gra się nie otwiera, sprawdź, czy działa poza launcherem. W Ustawieniach wybierz Wskaż plik EXE i ten sam plik hl.exe lub cstrike.exe. Uruchom grę bez serwera. Po zamknięciu procesu przed wykryciem okna zapisz kod wyjścia. Po 20 sekundach bez okna sprawdź Menedżer zadań. Nie uruchamiaj drugiej kopii. Programy przekazujące start innemu procesowi mogą zamknąć się pomimo otwarcia gry.

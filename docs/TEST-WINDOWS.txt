@@ -1,10 +1,10 @@
-CS 1.6 Friends Launcher • Windows • v0.2.0-rc.5
+CS 1.6 Friends Launcher • Windows • v0.2.0-rc.6
 
 1. START
-Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.5.exe
+Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.6.exe
 z zaufanego źródła. Przy aktualizacji pozostaw dotychczasowy folder.
 Nie usuwaj gry ani danych użytkownika. Do pierwszej próby wybierz Pełna.
-Sprawdź numer 0.2.0-rc.5 na pasku okna. Otwórz Diagnostykę.
+Sprawdź numer 0.2.0-rc.6 na pasku okna. Otwórz Diagnostykę.
 Oczekiwany wynik: aplikacja otwiera okno bez błędu System.String.Split.
 Jeśli pojawi się błąd, przerwij i zapisz numer wersji oraz pełną treść.
 

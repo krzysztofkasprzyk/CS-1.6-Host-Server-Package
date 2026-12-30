@@ -161,7 +161,10 @@ class Tests {
             using(var owner=new UdpClient(new IPEndPoint(IPAddress.Any,0))){
                 int occupied=((IPEndPoint)owner.Client.LocalEndPoint).Port;
                 Check(Network.Available(occupied)!=occupied,"UDP fallback");
+                if(occupied<65504)Check(Server.SelectSteamPort(27015,occupied)!=occupied,"skip occupied Steam UDP port");
             }
+            Check(Server.SelectSteamPort(26900)!=26900,"game and Steam ports never coincide");
+            Reject(()=>Server.SelectSteamPort(65535,65535),"stop when auxiliary ports exhausted");
             int free=Network.Available(27099);Check(Network.Available(free)==free,"free port preserved");
             var valid=new Network.Reply{Name="Friends",Protocol=48,Capacity=10,Password=1,Map="de_dust2"};
             Check(SystemTest.Matches(valid,new Profile()),"runner accepts matching response");
