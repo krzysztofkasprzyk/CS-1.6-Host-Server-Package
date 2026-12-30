@@ -1,5 +1,7 @@
 # RC4
 
+[Windows Server 2025 • RC4](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52774698807) • 88 kontroli PASS, cicha instalacja, porównanie pliku, ponowna instalacja i usuwanie PASS. Bez dodatkowych testów zależnych od cache. Instalator na Dysku powstał w Linux/Mono z tego samego kodu i przeszedł porównanie wypakowanego pliku. Próba na Windows 10/11 nadal potrzebna.
+
 102 kontrole Linux/Mono z cache. Testy lokalnej gry używają plików PE testera, sprawdzają wykrywanie i argumenty bez uruchamiania klienta. Zrzuty GUI z Mono. [Próba rzeczywistego HLDS przed RC4](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52773219336) zakończyła się timeoutem UDP. Start rundy w logu gracza nie potwierdza połączenia. Potrzebny test gry, LAN i dwóch klientów.
 
 # RC3 • wyniki GitHub Actions
