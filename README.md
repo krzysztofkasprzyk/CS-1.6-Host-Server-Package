@@ -1,10 +1,10 @@
 # CS 1.6 Friends Launcher
 
-**Prywatny mecz Counter-Strike 1.6 na komputerze jednego z graczy.** Host uruchamia serwer HLDS, wybiera mapę i wysyła zaproszenie. Reszta grupy dołącza przez Steam. Przy kolejnym spotkaniu hostem może być ktoś inny.
+Host uruchamia HLDS na swoim komputerze, wybiera mapę i wysyła zaproszenie. Każdy może zostać hostem.
 
-**Wydanie testowe · v0.2.0-rc.3 · Windows 10/11 x64 · interfejs polski**
+**Wydanie testowe · v0.2.0-rc.4 · Windows 10/11 x64 · interfejs polski**
 
-> RC3 usuwa niezgodne wywołanie String.Split wykryte w RC2 na Windows. [Budowa i instalacja na Windows Server przeszły](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52768557720). [Próba z HLDS](TEST_REPORT.md) nie potwierdziła gotowości serwera. Czekamy na test na komputerze gracza. Instalator nie jest podpisany.
+> **Masz własną kopię?** Zainstaluj z zaufanego źródła i wybierz **Ustawienia → Wskaż folder** lub przeciągnij hl.exe. Launcher poprosi o zgodę przed uruchomieniem lokalnego pliku. Zgodność z HLDS zależy od wersji i autoryzacji. Instalator jest niepodpisany.
 
 [Instrukcja gracza i hosta](README_PL.md) · [Test na Windows](docs/TEST-WINDOWS.txt) · [Rozwiązywanie problemów](TROUBLESHOOTING.md) · [Historia wydań](CHANGELOG.md)
 
@@ -12,7 +12,7 @@
 
 ## Pierwszy mecz
 
-1. Wybierz instalator **CS16-Friends-Setup-v0.2.0-rc.3.exe**. Host wybiera instalację pełną, pozostali mogą wybrać opcję Gracz. Każdy potrzebuje konta Steam z licencją CS 1.6.
+1. Uruchom **CS16-Friends-Setup-v0.2.0-rc.4.exe**. Po wykryciu gry wybierz **Uruchom grę**. Instalację Steam możesz wybrać przy braku gry.
 2. W LAN pomiń VPN. Przez Internet dołączcie do jednej prywatnej sieci Radmin VPN. Aktualizację i instalację sterownika zatwierdza użytkownik.
 3. Host wybiera **Classic → de_dust2 → Uruchom serwer**. Po pojawieniu się pingu kopiuje zaproszenie z adresem właściwej karty sieciowej.
 4. Drugi gracz wybiera **Graj ze znajomymi → Wklej zaproszenie → Test połączenia → Połącz**. Zaproszenie zawiera hasło. Przekazuj je tylko prywatnie.
@@ -40,7 +40,8 @@
 | v0.1.0 | Pierwszy instalator i podstawowy cykl hostowania |
 | v0.2.0-rc.1 | Profile, walidacja map, eksperymentalny plugin i dźwięki |
 | v0.2.0-rc.2 | Instalacja zależności, panel VPN i diagnostyka. Znany błąd uruchamiania na Windows |
-| v0.2.0-rc.3 | Kompilacja względem bibliotek referencyjnych Microsoft i kontrola zgodności gotowego EXE |
+| v0.2.0-rc.3 | Kontrola zgodności EXE z .NET Framework |
+| v0.2.0-rc.4 | Lokalne kopie gry, zgoda na Steam, nowy interfejs i opcja LAN |
 
 Tagi wskazują konkretne wersje źródeł. Numer rc oznacza kandydata do wydania. Nie zmieniamy historycznych tagów po wykryciu błędu.
 

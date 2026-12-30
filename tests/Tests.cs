@@ -30,7 +30,7 @@ class Tests {
             Check(Steam.Detect(root)==null,"incomplete client");
             Fixture(Path.Combine(game,"cstrike/cl_dlls/client.dll"));
             Check(Path.GetFullPath(Steam.Detect(root))==Path.GetFullPath(game),"external Steam library + Unicode");
-            string local=Store.FileAt("Gry/Counter Strike 1.6"),exe=Path.Combine(local,"hl.exe");
+            string local=Path.Combine(Store.FileAt("Gry"),"Counter Strike 1.6"),exe=Path.Combine(local,"hl.exe");
             Fixture(Path.Combine(local,"cstrike/liblist.gam"));
             Directory.CreateDirectory(Path.Combine(local,"cstrike/cl_dlls"));
             File.Copy(typeof(Tests).Assembly.Location,exe);

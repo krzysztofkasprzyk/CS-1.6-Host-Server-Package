@@ -1,18 +1,18 @@
-CS 1.6 Friends Launcher • Windows • v0.2.0-rc.3
+CS 1.6 Friends Launcher • Windows • v0.2.0-rc.4
 
 1. START
-Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.3.exe
+Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.4.exe
 z zaufanego źródła. Przy aktualizacji pozostaw dotychczasowy folder.
 Nie usuwaj gry ani danych użytkownika. Do pierwszej próby wybierz Pełna.
-Sprawdź numer 0.2.0-rc.3 na pasku okna. Otwórz Diagnostykę.
+Sprawdź numer 0.2.0-rc.4 na pasku okna. Otwórz Diagnostykę.
 Oczekiwany wynik: aplikacja otwiera okno bez błędu System.String.Split.
 Jeśli pojawi się błąd, przerwij i zapisz numer wersji oraz pełną treść.
 
 2. TEST NA JEDNYM KOMPUTERZE
-Zaloguj się do Steam na koncie z CS 1.6. Dokończ instalację klienta i HLDS.
+Wskaż swoją grę, sprawdź start bez zaproszenia. Zamknij grę. Zainstaluj HLDS.
 Zostaw serwer zatrzymany. Przygotuj wolne miejsce na kopię całego HLDS.
 Diagnostyka → Uruchom pełny test systemu. Poczekaj na raport.
-Brak opcjonalnych dodatków może oznaczać FAIL dla AMXX. Zdalny gracz i VPN
+Brak opcjonalnego AMXX może pominąć test rozszerzeń. Zdalny gracz i VPN
 zawsze będą BLOCKED w teście lokalnym. Zapisz wyniki, nawet gdy są czerwone.
 
 3. PIERWSZA RUNDA

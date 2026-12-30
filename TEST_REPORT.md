@@ -1,3 +1,7 @@
+# RC4
+
+102 kontrole Linux/Mono z cache. Testy lokalnej gry używają plików PE testera, sprawdzają wykrywanie i argumenty bez uruchamiania klienta. Zrzuty GUI z Mono. [Próba rzeczywistego HLDS przed RC4](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52773219336) zakończyła się timeoutem UDP. Start rundy w logu gracza nie potwierdza połączenia. Potrzebny test gry, LAN i dwóch klientów.
+
 # RC3 • wyniki GitHub Actions
 
 [Windows Server 2025, kompilacja i instalacja](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52768557720) • sukces. Natywna kompilacja z main, 79 kontroli bez opcjonalnego cache, cicha instalacja, porównanie pliku, ponowna instalacja i deinstalacja. Na Dysku znajduje się osobny build RC3 z Linuksa skompilowany wobec referencji Microsoft. Wciąż potrzebna jest próba tego konkretnego instalatora na komputerze gracza.

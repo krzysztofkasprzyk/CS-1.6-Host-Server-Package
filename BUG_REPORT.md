@@ -1,3 +1,7 @@
+# RC4
+
+P1. Wykrywanie wymagało biblioteki Steam. Dodano wyszukiwanie i ręczny wybór klienta. P1. Wyłączono domyślne logowanie HLDS mogące ujawnić hasło. Zmień wcześniej ujawnione hasła. P0 otwarte. Brak odpowiedzi A2S w teście HLDS, gra dwóch klientów niepotwierdzona.
+
 # RC2 • wykryte problemy
 
 | ID | Priorytet | Objaw i przyczyna | Zmiana i zakres weryfikacji |

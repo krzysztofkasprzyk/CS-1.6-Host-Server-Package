@@ -58,7 +58,7 @@ guides = {
             ),
             (
                 "Przygotuj grę",
-                "Wybierz Pełna lub Gracz. Zostaw zaznaczone uruchomienie launchera. Dokończ instalację Steam, zaloguj się i zainstaluj posiadaną grę. Wróć do launchera i kliknij Wznów instalację.",
+                "Wybierz Pełna lub Gracz. Wskaż folder zainstalowanej gry lub przeciągnij hl.exe. Instalacja Steam wymaga osobnego potwierdzenia.",
             ),
             (
                 "Wybierzcie jednego hosta",
@@ -75,7 +75,7 @@ guides = {
         [
             (
                 "Zaloguj się",
-                "Uruchom Steam na swoim koncie z CS 1.6. Zamknij grę przed użyciem launchera. Jeśli nie wykrywa gry, wskaż folder Half-Life z plikiem hl.exe w bibliotece Steam.",
+                "W Ustawieniach wybierz Wskaż folder i Uruchom grę. Sprawdź, czy widzisz menu. Zamknij grę przed przyjęciem zaproszenia.",
             ),
             (
                 "Połącz sieć",
@@ -87,7 +87,7 @@ guides = {
             ),
             (
                 "Kliknij POŁĄCZ",
-                "Zaczekaj na Steam. Jeżeli gra pyta o hasło, podaj hasło meczu. Ulubione i historia przechowują adresy. Gdy host się zmieni, poproś o nowe zaproszenie.",
+                "Zaczekaj na grę. Podaj hasło meczu, jeśli gra o nie poprosi. Po zmianie hosta poproś o nowe zaproszenie.",
             ),
         ],
     ),

@@ -20,3 +20,4 @@ Windows 52768557168 • App 90 i kontrola plików poprawne, Classic bez zgodnej 
 
 ## RC4 — lokalny klient
 Wybór gry poza biblioteką Steam, osobna zgoda na instalację Steam, nowy interfejs i opcjonalny LAN. 102 kontrole Mono. Potrzebny test rzeczywistej kopii gry i drugiego klienta.
+Pierwszy przebieg Windows ujawnił mieszane separatory w oczekiwanej ścieżce testu. Poprawiono fixture na Path.Combine.
