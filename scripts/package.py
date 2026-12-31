@@ -74,8 +74,8 @@ guides = {
         "Dołącz do gry",
         [
             (
-                "Zaloguj się",
-                "W Ustawieniach wybierz Wskaż folder i Uruchom grę. Sprawdź, czy widzisz menu. Zamknij grę przed przyjęciem zaproszenia.",
+                "Sprawdź grę",
+                "W zakładce Moja gra wybierz Wskaż plik EXE i Uruchom grę. Sprawdź, czy widzisz menu. Zamknij grę przed przyjęciem zaproszenia.",
             ),
             (
                 "Połącz sieć",
@@ -83,10 +83,10 @@ guides = {
             ),
             (
                 "Wklej zaproszenie",
-                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Graj ze znajomymi, potem Wklej zaproszenie. Możesz też wpisać adres i hasło w osobnych polach. Test połączenia sprawdza UDP, nie hasło.",
+                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Start → Wklej zaproszenie i graj. Alternatywnie użyj Dołącz → Wpisz adres.",
             ),
             (
-                "Kliknij POŁĄCZ",
+                "Wejdź do meczu",
                 "Zaczekaj na grę. Podaj hasło meczu, jeśli gra o nie poprosi. Po zmianie hosta poproś o nowe zaproszenie.",
             ),
         ],
@@ -100,11 +100,11 @@ guides = {
             ),
             (
                 "Pobierz serwer",
-                "Wybierz Hostuj serwer → URUCHOM SERWER. Brakujące składniki pobierze launcher. W Trybach gry możesz zaimportować profil z Profiles. Domyślnie jest 10 miejsc i de_dust2.",
+                "Wybierz Start → Graj u siebie. Potwierdź pobranie HLDS przy pierwszym meczu. Dodatkowe ustawienia włączysz w Diagnostyce, zaznaczając Pokaż opcje zaawansowane.",
             ),
             (
-                "Kliknij URUCHOM SERWER",
-                "Zostaw otwarte okna launchera i HLDS. Poczekaj na mapę i ping. Wybierz adres karty Radmin VPN albo LAN. Kliknij Kopiuj z hasłem, wyślij prywatnie, potem Graj u siebie. Nie udostępniaj całego folderu danych.",
+                "Zaproś znajomych",
+                "Zostaw launcher i serwer otwarte. Wróć do launchera skrótem Alt+Tab. W Mój serwer wybierz kartę Radmin VPN albo LAN. Kliknij Kopiuj zaproszenie i wyślij je prywatnie.",
             ),
             (
                 "Zakończ spotkanie",
@@ -125,7 +125,7 @@ guides = {
             ),
             (
                 "Pobieranie przerwane",
-                "Sprawdź Internet i wolne miejsce. Wybierz Stan i naprawa → SteamCMD i HLDS → Weryfikuj przez Valve. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
+                "Sprawdź Internet i wolne miejsce. Wybierz Mój serwer → Napraw pliki HLDS. SteamCMD ponownie sprawdzi pliki. Przy błędzie SHA-256 nie uruchamiaj pobranego pliku. Poproś o aktualne wydanie.",
             ),
             (
                 "Naprawa i usunięcie",
@@ -160,7 +160,7 @@ for i, (filename, (title, sections)) in enumerate(guides.items(), 1):
     assert y > 45
     pdf.setFont("title", 10)
     pdf.drawString(
-        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.6     •     WYDANIE TESTOWE"
+        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.7     •     WYDANIE TESTOWE"
     )
     pdf.save()
 
@@ -174,7 +174,7 @@ sums = base / "SHA256SUMS.txt"
 sums.write_text(
     "".join(f"{digest(p)}  {p.relative_to(base).as_posix()}\n" for p in files), "utf8"
 )
-archive = dist / "CS16-Friends-v0.2.0-rc.6.zip"
+archive = dist / "CS16-Friends-v0.2.0-rc.7.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
     for p in files + [sums]:
         out.write(p, p.relative_to(base))

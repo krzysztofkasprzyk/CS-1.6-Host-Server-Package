@@ -206,12 +206,36 @@ class Tests {
                 Check(Extensions.Needed(settings)==(Array.IndexOf(Profile.Modes,m)>=4)&&settings.Config(key).Contains("sv_lan 0"),"mode "+m);
             }
             File.Delete(file);
+            Check(App.ParseInvite("127.0.0.1|test_pw1")[0]=="127.0.0.1:27015","invitation default port");
+            Reject(()=>App.ParseInvite("127.0.0.1|test|more"),"reject malformed invite");
+            Reject(()=>App.ParseInvite("127.0.0.1|a;quit"),"reject invalid invite password");
+            Fixture(Path.Combine(local,"cstrike/liblist.gam"));
+            Directory.CreateDirectory(Path.Combine(local,"cstrike/cl_dlls"));
+            File.Copy(typeof(Tests).Assembly.Location,exe);
+            File.Copy(exe,Path.Combine(local,"cstrike/cl_dlls/client.dll"));
+            Store.Write(Store.FileAt("game.txt"),exe);
             using(var app=new App()){
                 app.Show();Application.DoEvents();
                 var buttons=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Left).Controls.OfType<Button>().ToList();
+                var simple=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill);
+                Check(buttons.Count(x=>x.Visible)==5,"simple navigation by default");
+                foreach(var b in buttons.Where(x=>x.Visible)){
+                    b.PerformClick();Application.DoEvents();
+                    if(b.Text=="Start"||b.Text=="Mój serwer"||b.Text=="Diagnostyka")
+                        Check(simple.Controls.OfType<Button>().Any(x=>x.Text=="Graj u siebie"&&x.Enabled),"play locally from "+b.Text);
+                    if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Start","Mój serwer","Diagnostyka"}.Contains(b.Text)){
+                        using(var image=new System.Drawing.Bitmap(app.ClientSize.Width,app.ClientSize.Height)){
+                            using(var g=System.Drawing.Graphics.FromImage(image))g.CopyFromScreen(app.PointToScreen(System.Drawing.Point.Empty),System.Drawing.Point.Empty,app.ClientSize);
+                            image.Save("docs/"+(b.Text=="Mój serwer"?"Host":b.Text)+".png",System.Drawing.Imaging.ImageFormat.Png);
+                        }
+                    }
+                }
+                var toggle=simple.Controls.OfType<CheckBox>().Single();
+                toggle.Checked=true;Application.DoEvents();
+                Check(buttons.Count(x=>x.Visible)==12&&File.ReadAllText(Store.FileAt("advanced.txt"))=="1","advanced navigation persists");
                 foreach(var b in buttons){
                     b.PerformClick();Application.DoEvents();
-                    if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Start","Muzyka i efekty","Tryby gry","Ustawienia"}.Contains(b.Text)){
+                    if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Muzyka i efekty","Tryby gry"}.Contains(b.Text)){
                         using(var image=new System.Drawing.Bitmap(app.ClientSize.Width,app.ClientSize.Height)){
                             using(var g=System.Drawing.Graphics.FromImage(image))g.CopyFromScreen(app.PointToScreen(System.Drawing.Point.Empty),System.Drawing.Point.Empty,app.ClientSize);
                             image.Save("docs/"+b.Text.Replace(" ","-")+".png",System.Drawing.Imaging.ImageFormat.Png);
@@ -232,6 +256,15 @@ class Tests {
                 buttons.First(x=>x.Text=="Ustawienia").PerformClick();
                 Check(page.Controls.OfType<ComboBox>().Any(x=>x.SelectedIndex==0&&x.Items.Count==4),"default full setup");
                 app.Close();
+            }
+            using(var again=new App()){
+                again.Show();Application.DoEvents();
+                var menu=again.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Left);
+                Check(menu.Controls.OfType<Button>().Count(x=>x.Visible)==12,"restore advanced mode");
+                menu.Controls.OfType<Button>().First(x=>x.Text=="Diagnostyka").PerformClick();
+                again.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill).Controls.OfType<CheckBox>().Single().Checked=false;
+                Check(menu.Controls.OfType<Button>().Count(x=>x.Visible)==5&&File.ReadAllText(Store.FileAt("advanced.txt"))=="0","restore simple mode");
+                again.Close();
             }
             Console.WriteLine(count+" passed");
         }finally{Directory.Delete(root,true);}

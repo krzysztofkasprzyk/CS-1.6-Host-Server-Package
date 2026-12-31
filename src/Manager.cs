@@ -169,12 +169,13 @@ public partial class App {
             try{if(!host.Running)Network.Free((int)port.Value);Line(host.Running?(responding?"UDP odpowiada":"Brak odpowiedzi"):"Port UDP wolny");}
             catch(SocketException){Line("Port UDP zajęty. Zmień port w Trybach gry.");}
         }
+        if(hosting)Row(Btn("Graj u siebie",PlayHere,true),Btn("Mój serwer",Host));
         if(hosting)Row(Btn("Weryfikuj przez Valve",()=>Repair(true,false,false,true)));
         Line("Zapora i dostęp zdalny   /   sprawdź z drugiego komputera. Internet wymagany do pobrania składników.");
         Row(Btn("NAPRAW WSZYSTKO",()=>Repair(hosting,false,false),true),Btn("Sprawdź ponownie",()=>Health(hosting)));
         Row(Btn("Diagnostyka",Diagnostics),Btn("Konfiguracja",Wizard));
     }
-    async void Repair(bool hosting,bool launch,bool plugins,bool validate=false){
+    async void Repair(bool hosting,bool launch,bool plugins,bool validate=false,bool joinAfter=false){
         if(busy)return;
         try{
             if(!hosting){Wizard();ScanGame(false);return;}
@@ -190,15 +191,17 @@ public partial class App {
                 await Task.Run(()=>{if(needs)Install.Run(progress.Report);if(extra)Extensions.Install(progress.Report);});
                 RefreshMaps();
             }
-            if(!launch){Health(true);status.Text="Kontrola zakończona. Sprawdź wyniki.";return;}
+            if(!launch){if(Advanced)Health(true);else Host();status.Text="Kontrola zakończona. Możesz uruchomić serwer.";return;}
             MapsIO.Check(p.Map);
             if(p.Audio&&Clips.Lines().Any(x=>!File.Exists(Clips.FileFor(x))))throw new Exception("Brakuje nagrania.");
             if(host.Running){
                 if(MessageBox.Show("Zakończyć bieżącą grę i uruchomić nową?","Restart",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
                 if(host.Active.Port!=p.Port)Network.Free(p.Port);
             }
+            host.Minimize=!Advanced;
             Busy(true);generation++;responding=wasRunning=false;roster=metrics="";await Task.Run(()=>{host.Stop();host.Start(p,secret);});
             wasRunning=true;retries=0;p.Save(profile);Host();status.Text="Uruchamianie HLDS…";
+            if(joinAfter){Busy(false);PlayLocal();}
         }catch(Exception e){Error(e);}finally{Busy(false);}
     }
 }

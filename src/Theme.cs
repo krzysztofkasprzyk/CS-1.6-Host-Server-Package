@@ -150,7 +150,7 @@ public partial class App {
     }
     void Chrome(){
         var area=Screen.PrimaryScreen.WorkingArea;
-        Size=new Size(Math.Min(U(1040),area.Width-16),Math.Min(U(746),area.Height-16));
+        Size=new Size(Math.Min(U(1040),area.Width-16),Math.Min(U(704),area.Height-16));
         MinimumSize=new Size(Math.Min(area.Width,U(620)),Math.Min(area.Height,U(420)));
         nav.Dock=DockStyle.Left;nav.Width=U(198);nav.BackColor=panel;nav.Padding=new Padding(U(12),U(8),0,U(8));
         nav.FlowDirection=FlowDirection.TopDown;nav.WrapContents=false;nav.AutoScroll=true;

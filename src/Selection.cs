@@ -70,6 +70,7 @@ public partial class App {
             else Line("Kopia lokalna. Gra może wymagać własnego logowania. Zgodność z serwerem zależy od wersji i licencji.");
         }
         Row(Btn("Szukaj ponownie",()=>ScanGame(true)));
+        if(!Advanced&&!useVpn.Checked&&!File.Exists(Store.FileAt(Pending)))return;
         Section("Składniki dodatkowe");
         Row(role,useVpn);
         Row(Btn("Zastosuj wybór",()=>Provision(false)),Btn("Sprawdź składniki",Components));

@@ -6,6 +6,7 @@ using System.Linq;
 
 class Server {
     Process child;
+    public bool Minimize;
     public DateTime Started;
     public int SteamPort {get;private set;}
     public static int SelectSteamPort(int gamePort,int first=26900){
@@ -77,7 +78,7 @@ class Server {
             " +sv_lan "+(profile.LAN?"1":"0")+" +maxplayers "+profile.Slots+" +servercfgfile friends.cfg +exec friends.cfg +map "+profile.Map;
         Store.Log("HLDS UDP "+profile.Port+" Steam UDP "+SteamPort+" LAN "+profile.LAN);
         child=Process.Start(new ProcessStartInfo(Path.Combine(Store.Server,"hlds.exe"),args){
-            WorkingDirectory=Store.Server,UseShellExecute=localOnly});
+            WorkingDirectory=Store.Server,UseShellExecute=localOnly||Minimize,WindowStyle=Minimize?ProcessWindowStyle.Minimized:ProcessWindowStyle.Normal});
         Started=sample=DateTime.UtcNow;previous=TimeSpan.Zero;Active=profile;Secret=password;
     }
     // Windows HLDS uses console input records rather than a redirected pipe.
