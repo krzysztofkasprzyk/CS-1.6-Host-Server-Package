@@ -111,6 +111,7 @@ static class SystemTest {
                 }
             }catch(IOException){}catch(UnauthorizedAccessException){}
         }
+        if(Network.PingGoldSrc("127.0.0.1:"+p.Port))detail+=" Silnik odpowiada na ping GoldSrc.";
         var binds=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
         throw new TimeoutException(detail+" Port "+p.Port+" nasłuchuje: "+binds.Any(x=>x.Port==p.Port));
     }

@@ -73,6 +73,17 @@ static class Network {
             return reply;
         }
     }
+    public static bool PingGoldSrc(string target){
+        using(var s=new UdpClient()){
+            s.Client.ReceiveTimeout=1000;s.Connect(Address(target));
+            byte[] request={255,255,255,255,105,0};
+            s.Send(request,request.Length);IPEndPoint peer=null;
+            try{
+                byte[] b=s.Receive(ref peer);
+                return b.Length>=5&&BitConverter.ToInt32(b,0)==-1&&b[4]==106;
+            }catch(SocketException){return false;}
+        }
+    }
     public static string Info(string target){return Query(target).ToString();}
     public static Reply Query(string target){
         using(var s=new UdpClient()){
@@ -82,7 +93,7 @@ static class Network {
             byte[] q=Request();IPEndPoint peer=null;
             for(int i=0;i<2;i++){
                 s.Send(q,q.Length);var b=s.Receive(ref peer);
-                if(b.Length==9&&b[4]==65){q=Request().Concat(b.Skip(5)).ToArray();continue;}
+                if(b.Length==9&&b[4]==65&&BitConverter.ToInt32(b,0)==-1){q=Request().Concat(b.Skip(5)).ToArray();continue;}
                 var result=Parse(b);result.Ping=watch.ElapsedMilliseconds;return result;
             }
             throw new InvalidDataException();
@@ -95,7 +106,7 @@ static class Network {
             IPEndPoint peer=null;
             for(int i=0;i<2;i++){
                 s.Send(q,q.Length);var b=s.Receive(ref peer);
-                if(b.Length==9&&b[4]==65){Array.Copy(b,5,q,5,4);continue;}
+                if(b.Length==9&&b[4]==65&&BitConverter.ToInt32(b,0)==-1){Array.Copy(b,5,q,5,4);continue;}
                 using(var r=new BinaryReader(new MemoryStream(b))){
                     if(r.ReadInt32()!=-1||r.ReadByte()!=68)throw new InvalidDataException();
                     int count=r.ReadByte();var rows=new List<string>();
@@ -120,10 +131,10 @@ static class Network {
                 IPEndPoint peer=null;
                 try{
                     var b=s.Receive(ref peer);
-                    if(b.Length==9&&b[4]==65){
+                    if(b.Length==9&&b[4]==65&&BitConverter.ToInt32(b,0)==-1){
                         var follow=q.Concat(b.Skip(5)).ToArray();s.Send(follow,follow.Length,peer);
                     }else{Decode(b);found.Add(peer.ToString());}
-                }catch(IOException){}catch(SocketException){}
+                }catch(IOException){}catch(InvalidDataException){}catch(SocketException){}
             }
             return found.ToArray();
         }
