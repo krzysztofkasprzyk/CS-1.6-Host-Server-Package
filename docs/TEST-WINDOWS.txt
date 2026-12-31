@@ -1,10 +1,10 @@
-CS 1.6 Friends Launcher • Windows • v0.2.0-rc.8
+CS 1.6 Friends Launcher • Windows • v0.2.0-rc.9
 
 1. START
-Zamknij poprzedni launcher i HLDS. Uruchom CS16-Friends-Setup-v0.2.0-rc.8.exe
+Zamknij poprzedni launcher i HLDS. Uruchom START.exe
 z zaufanego źródła. Przy aktualizacji pozostaw dotychczasowy folder.
-Nie usuwaj gry ani danych użytkownika. Do pierwszej próby wybierz Pełna.
-Sprawdź numer 0.2.0-rc.8 na pasku okna. Otwórz Diagnostykę.
+Nie usuwaj gry ani danych użytkownika. Do pierwszej próby wybierz Mam grę.
+Sprawdź numer 0.2.0-rc.9 na pasku okna. Otwórz Diagnostykę.
 Oczekiwany wynik: aplikacja otwiera okno bez błędu System.String.Split.
 Jeśli pojawi się błąd, przerwij i zapisz numer wersji oraz pełną treść.
 
@@ -21,10 +21,13 @@ Start → Graj u siebie. Zaczekaj na otwarcie gry i sprawdź, czy jesteś na map
 Jeśli serwer nie odpowiada, nie przechodź do testu zdalnego.
 
 4. TEST ZE ZNAJOMYM
-Potrzebne są dwa komputery i dwa konta Steam z grą.
+Użyj dwóch komputerów z legalnymi kopiami gry. Dla Steam użyj osobnych kont z licencją.
 Wspólny LAN lub ta sama prywatna sieć Radmin VPN. Wybierz właściwą kartę
 u hosta i przekaż zaproszenie prywatnie. Drugi gracz przy zamkniętym CS
-wybiera Start → Wklej zaproszenie i graj.
+wybiera Graj ze znajomymi → Wklej zaproszenie → Połącz.
+Przed meczem obie osoby otwierają Diagnostyka → Test dwóch komputerów.
+Host wybiera Testuj mój serwer, gość kopiuje zaproszenie i wybiera Testuj zaproszenie.
+Zapiszcie mapę, ping i liczbę miejsc. Wróćcie do dołączania.
 Zagrajcie rundę i zmieńcie mapę na de_inferno. Potwierdźcie, że obie osoby
 nadal grają. Dopiero później próbujcie dodatków i zmiany hosta.
 

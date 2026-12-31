@@ -1,3 +1,7 @@
+# RC9 • pierwszy start
+
+START.exe instaluje launcher w profilu użytkownika. Samodzielny Launcher/Friends.exe korzysta z tego samego katalogu danych. Własny instalator można wskazać w kreatorze albo umieścić w Installers/cs_16_installer.exe obok START.exe. Potrzeba niezależnej sumy od wydawcy, poprawnej weryfikacji podpisu w Windows i zgody. Nie pobieramy klienta gry z dysku współdzielonego. Bez potwierdzenia pochodzenia nie uruchamiaj instalatora. Ścieżka Mam grę pozwala wybrać istniejący EXE. Instalacja VPN i dołączenie wymagają udziału użytkownika.
+
 # Składniki RC2
 
 Plik dependencies.tsv jest osadzony w EXE. Określa źródła, wersje, minimalne wymagania, architekturę, sposób wykrywania i naprawy. Numery dotyczą sprawdzonych archiwów. Nie są gwarancją, że to najnowsze wydania ani że współpracują z Windows i HLDS.

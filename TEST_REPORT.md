@@ -1,3 +1,10 @@
+# RC9 • kandydat do testów
+
+- [Windows Server 2025, aa76aef](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52967375014) • 127 PASS. Dodatkowo cicha instalacja, ponowna instalacja i usunięcie, przeniesienie ZIP i instalacja z porównaniem pliku portable przeszły. Test gry był w tym przebiegu wyłączony.
+- Linux/Mono • 136 PASS, przegląd ekranów pod Xvfb, NSIS, porównanie wypakowanego Friends.exe i kontrola 19 plików po przeniesieniu ZIP. Dysk zawiera tę kompilację. Osobna kompilacja Windows ma inne bajty i 18 plików ze względu na inny font PDF. Zestawy testowe częściowo się pokrywają.
+- [Próba rzeczywista, b86ab8e](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52966185053) • 17 PASS, 1 FAIL, 5 BLOCKED. SteamCMD, App 90 i kopia izolowana przeszły. HLDS nasłuchiwał na UDP 27025 bez potwierdzonego A2S_INFO. Test izolowany używa tylko pętli lokalnej. Dodatkowa ścieżka przez kartę sieciową w zwykłej sesji nie została potwierdzona na rzeczywistym serwerze.
+- Do wykonania na Windows 10/11 • kreator interaktywny, skalowanie, własny klient, uwierzytelnienie, dwie osoby w LAN i VPN, restart, zmiana map, pluginy podczas gry oraz dźwięk. [Procedura](docs/TEST-WINDOWS.txt).
+
 # RC8
 
 [Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52963633501) • 121 PASS oraz instalacja, ponowna instalacja i usuwanie PASS. Odtworzono blokadę testowego pliku mapy przez FileShare.None. Zweryfikowano wskazanie blokady i sukces kolejnego kopiowania po zamknięciu pliku. Linux/Mono • 131 PASS. Instalator na Dysku powstał w Mono, porównano wypakowany EXE z produktem kompilacji.

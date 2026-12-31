@@ -1,3 +1,11 @@
+# 0.2.0-rc.9
+
+- Pięć ścieżek instalatora, lokalny instalator gry z kontrolą sumy i zaufania Windows.
+- Start z podsumowaniem, Friends Classic, podgląd zaproszenia i test hosta oraz gościa.
+- Instrukcja offline F1, osiem tematów. W paczce START.exe i Launcher/Friends.exe.
+- Próba na adresie karty hosta po błędzie gniazda pętli lokalnej. Oddzielny test rozpoznania UDP.
+- Automatyczna kontrola przeniesionej paczki i porównanie plików po instalacji w CI.
+
 # 0.2.0-rc.8
 
 Kopia testowa pomija logi, pliki zrzutów awarii i katalog steamapps. Przed kopiowaniem sprawdzamy wolne miejsce i ewentualny proces poprzedniej sesji. Dwie dodatkowe próby dla blokad, komunikat z kodem Windows i ścieżką względem HLDS. Usunięto pozorny sukces zamykania po nieudanej kopii.

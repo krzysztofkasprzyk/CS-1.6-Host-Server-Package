@@ -1,3 +1,9 @@
+# 0.2.0-rc.9
+
+P0 otwarty • Proces HLDS i otwarty port nie dowodzą gotowości. Brak A2S_INFO w rzeczywistej próbie. Nie potwierdzono przyczyny. Klient sprawdza odpowiedź przed połączeniem.
+
+P1 • Uszkodzone zaproszenia oraz zmieniony instalator lokalny są odrzucane. Testy regresji obejmują błędne hasła, brak sumy i zmianę pliku. Zabezpieczono zwalnianie podglądu przy opuszczaniu instrukcji.
+
 # 0.2.0-rc.8
 
 W raporcie użytkownika z RC7 kopia izolowana zwróciła IOException bez kodu i pliku. Test serwera był pominięty. Nie ustalono przyczyny na konkretnym komputerze. Dodano testy blokady i czytelności raportu.

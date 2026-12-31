@@ -1,3 +1,7 @@
+# RC9 • brak odpowiedzi
+
+Diagnostyka → Test dwóch komputerów. Host wybiera Testuj mój serwer. Jeśli test lokalny nie przejdzie, zatrzymaj poprzednie instancje HLDS i sprawdź raport pełnego testu. Jeśli przejdzie, wyślij prywatnie nowe zaproszenie z adresem właściwej karty. Gość wybiera Testuj zaproszenie. Sprawdź wspólną sieć i regułę przychodzącą UDP dla hlds.exe na wybranym porcie. Nie wyłączaj zapory. Nie publikuj zaproszenia ani logów z hasłem.
+
 # 0.2.0-rc.8
 
 ## Kopia izolowana
