@@ -8,6 +8,7 @@ using System.Reflection;
 public partial class App {
     static Color ink=Color.FromArgb(17,21,26),panel=Color.FromArgb(24,30,37),olive=Color.FromArgb(40,50,62),orange=Color.FromArgb(255,144,72),paper=Color.FromArgb(240,244,248),muted=Color.FromArgb(170,184,199);
     readonly Image art=Image.FromStream(Assembly.GetExecutingAssembly().GetManifestResourceStream("dusk.png"));
+    readonly ToolTip tips=new ToolTip();
     int mainWidth;
     static GraphicsPath Round(RectangleF r,float radius){
         var path=new GraphicsPath();float d=2*radius;
@@ -26,7 +27,7 @@ public partial class App {
             var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
             bool menu=Glyph>=0;
             g.Clear(menu?panel:ink);
-            var fill=menu?(Selected?Color.FromArgb(58,45,38):hover?olive:panel):(Primary?(hover?Color.FromArgb(255,165,99):orange):(hover?Color.FromArgb(56,69,84):olive));
+            var fill=menu?(Selected?Color.FromArgb(58,45,38):hover?olive:panel):(Primary?(hover?Color.FromArgb(255,165,99):orange):(hover?Color.FromArgb(69,83,59):olive));
             var color=!Enabled?Color.Gray:menu?(Selected?orange:hover?paper:muted):Primary?ink:paper;
             using(var path=Round(new RectangleF(1,1,Width-2,Height-2),7*Zoom))
             using(var brush=new SolidBrush(fill)){
@@ -61,6 +62,7 @@ public partial class App {
     Button Btn(string title,Action click,bool primary=false){
         var b=new ActionButton{Text=title,Primary=primary,Zoom=scale,Width=U(229),Height=U(44),Cursor=Cursors.Hand,
             Font=new Font(Font,FontStyle.Bold),Margin=new Padding(U(5))};
+        b.AccessibleName=title;tips.SetToolTip(b,title);
         b.Click+=(s,e)=>Safe(click);return b;
     }
     void LayoutRows(){
@@ -109,7 +111,7 @@ public partial class App {
     void Page(string title){
         var old=body.Controls.Cast<Control>().ToArray();
         body.Controls.Clear();
-        foreach(var c in old)if(c is Button||c is PictureBox||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats)c.Dispose();
+        foreach(var c in old)if(c is Button||c is PictureBox||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats&&c!=summary&&c!=resultLine)c.Dispose();
         body.AutoScrollPosition=Point.Empty;
         foreach(var b in nav.Controls.OfType<ActionButton>()){b.Selected=(string)b.Tag==title;b.Invalidate();}
         if(!String.IsNullOrEmpty(title)&&title!="Start"&&title!="Twoja gra"&&title!="Dołącz do gry"&&title!="Serwer znajomych")Line(title,true);
@@ -177,7 +179,8 @@ public partial class App {
         Controls.Add(body);Controls.Add(nav);Controls.Add(footer);
         NavGroup("ROZGRYWKA");MenuItemButton("Start",Home);MenuItemButton("Graj",Join,"Dołącz do gry");MenuItemButton("Hostuj serwer",Host,"Serwer znajomych");
         NavGroup("SERWER");MenuItemButton("Tryby gry",Settings,"Profil serwera");MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);
-        NavGroup("APLIKACJA");MenuItemButton("Stan i naprawa",Components,"Stan składników");MenuItemButton("Ustawienia",Wizard,"Twoja gra");MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage,"Pierwsza rozgrywka");
-        body.ClientSizeChanged+=(s,e)=>LayoutRows();FormClosed+=(s,e)=>art.Dispose();
+        NavGroup("APLIKACJA");MenuItemButton("Stan i naprawa",Components,"Stan składników");MenuItemButton("Ustawienia",Wizard,"Twoja gra");MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Instrukcja",()=>Guide(0));
+        body.ClientSizeChanged+=(s,e)=>LayoutRows();FormClosed+=(s,e)=>{art.Dispose();tips.Dispose();};
+        KeyPreview=true;KeyDown+=(s,e)=>{if(e.KeyCode==Keys.F1&&!busy){e.Handled=true;Guide(0);}};
     }
 }

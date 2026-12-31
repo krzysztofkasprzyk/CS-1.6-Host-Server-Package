@@ -8,6 +8,14 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 class Tests {
+    static void Shot(App app,string name){
+        if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")!="yes")return;
+        Application.DoEvents();
+        using(var image=new System.Drawing.Bitmap(app.ClientSize.Width,app.ClientSize.Height)){
+            using(var g=System.Drawing.Graphics.FromImage(image))g.CopyFromScreen(app.PointToScreen(System.Drawing.Point.Empty),System.Drawing.Point.Empty,app.ClientSize);
+            image.Save(name+".png",System.Drawing.Imaging.ImageFormat.Png);
+        }
+    }
     static int count;
     static void Check(bool ok,string test){if(!ok)throw new Exception(test);Console.WriteLine("OK "+test);count++;}
     static void Reject(Action f,string test){
@@ -198,11 +206,11 @@ class Tests {
             Check(Server.SelectSteamPort(26900)!=26900,"game and Steam ports never coincide");
             Reject(()=>Server.SelectSteamPort(65535,65535),"stop when auxiliary ports exhausted");
             int free=Network.Available(27099);Check(Network.Available(free)==free,"free port preserved");
-            var valid=new Network.Reply{Name="Friends",Protocol=48,Capacity=10,Password=1,Map="de_dust2"};
+            var valid=new Network.Reply{Name="FRIENDS CLASSIC",Protocol=48,Capacity=10,Password=1,Map="de_dust2"};
             Check(SystemTest.Matches(valid,new Profile()),"runner accepts matching response");
             valid.Password=0;Check(!SystemTest.Matches(valid,new Profile()),"reject unprotected instance");
             valid.Password=1;valid.Map="de_train";Check(!SystemTest.Matches(valid,new Profile()),"reject wrong map");
-            var wire=new byte[]{255,255,255,255,73,48}.Concat(Encoding.ASCII.GetBytes("Friends\0de_dust2\0cstrike\0CS\0")).Concat(new byte[]{10,0,0,10,0,100,119,1,1}).ToArray();
+            var wire=new byte[]{255,255,255,255,73,48}.Concat(Encoding.ASCII.GetBytes("FRIENDS CLASSIC\0de_dust2\0cstrike\0CS\0")).Concat(new byte[]{10,0,0,10,0,100,119,1,1}).ToArray();
             Check(SystemTest.Matches(Network.Parse(wire),new Profile()),"A2S password field");
             if(!String.IsNullOrEmpty(cache)){
                 Directory.Move(Extensions.Addons,Store.FileAt("addons-pending"));
@@ -262,13 +270,21 @@ class Tests {
             File.Copy(typeof(Tests).Assembly.Location,exe);
             File.Copy(exe,Path.Combine(local,"cstrike/cl_dlls/client.dll"));
             Store.Write(Store.FileAt("game.txt"),exe);
+            App.VerifyLocal(exe,Extensions.Hash(exe));
+            Reject(()=>App.VerifyLocal(exe,new string('0',64)),"reject altered local installer");
+            Reject(()=>App.VerifyLocal(exe,""),"require independent checksum");
+            if(Dependencies.Windows)Reject(()=>Dependencies.Publisher(exe),"reject unsigned local installer");
             using(var app=new App()){
                 app.Show();Application.DoEvents();
                 var buttons=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Left).Controls.OfType<Button>().ToList();
                 var simple=app.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill);
-                Check(buttons.Count(x=>x.Visible)==5,"simple navigation by default");
+                Check(buttons.Count(x=>x.Visible)==6,"simple navigation by default");
                 foreach(var b in buttons.Where(x=>x.Visible)){
                     b.PerformClick();Application.DoEvents();
+                    if(b.Text=="Start")Check(new[]{"Graj ze znajomymi","Utwórz serwer","Sprawdź i napraw","Jak zagrać?"}.All(t=>simple.Controls.OfType<Button>().Any(x=>x.Text==t)),"home actions and offline guide");
+                    if(b.Text=="Dołącz")Shot(app,"docs/Join");
+                    if(b.Text=="Moja gra"){simple.Controls.OfType<Button>().First(x=>x.Text=="Własny instalator").PerformClick();Shot(app,"docs/Game");}
+                    if(b.Text=="Instrukcja"){Check(simple.Controls.OfType<ComboBox>().Single().Items.Count==8,"eight offline guide topics");Shot(app,"docs/Guide");}
                     if(b.Text=="Start"||b.Text=="Mój serwer"||b.Text=="Diagnostyka")
                         Check(simple.Controls.OfType<Button>().Any(x=>x.Text=="Graj u siebie"&&x.Enabled),"play locally from "+b.Text);
                     if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Start","Mój serwer","Diagnostyka"}.Contains(b.Text)){
@@ -278,11 +294,19 @@ class Tests {
                         }
                     }
                 }
+                buttons.First(x=>x.Text=="Diagnostyka").PerformClick();
+                simple.Controls.OfType<Button>().First(x=>x.Text=="Test dwóch komputerów").PerformClick();
+                Check(simple.Controls.OfType<Button>().Any(x=>x.Text=="Testuj zaproszenie"),"remote invite test");
+                buttons.First(x=>x.Text=="Diagnostyka").PerformClick();
+                simple.Controls.OfType<Button>().First(x=>x.Text=="Ustawienia sieci").PerformClick();
+                Shot(app,"docs/Vpn");
+                buttons.First(x=>x.Text=="Diagnostyka").PerformClick();
                 var toggle=simple.Controls.OfType<CheckBox>().Single();
                 toggle.Checked=true;Application.DoEvents();
                 Check(buttons.Count(x=>x.Visible)==12&&File.ReadAllText(Store.FileAt("advanced.txt"))=="1","advanced navigation persists");
                 foreach(var b in buttons){
                     b.PerformClick();Application.DoEvents();
+                    Shot(app,Path.Combine(Path.GetTempPath(),"review-"+buttons.IndexOf(b)));
                     if(Environment.GetEnvironmentVariable("FRIENDS_SHOTS")=="yes"&&new[]{"Muzyka i efekty","Tryby gry"}.Contains(b.Text)){
                         using(var image=new System.Drawing.Bitmap(app.ClientSize.Width,app.ClientSize.Height)){
                             using(var g=System.Drawing.Graphics.FromImage(image))g.CopyFromScreen(app.PointToScreen(System.Drawing.Point.Empty),System.Drawing.Point.Empty,app.ClientSize);
@@ -311,7 +335,7 @@ class Tests {
                 Check(menu.Controls.OfType<Button>().Count(x=>x.Visible)==12,"restore advanced mode");
                 menu.Controls.OfType<Button>().First(x=>x.Text=="Diagnostyka").PerformClick();
                 again.Controls.OfType<FlowLayoutPanel>().First(x=>x.Dock==DockStyle.Fill).Controls.OfType<CheckBox>().Single().Checked=false;
-                Check(menu.Controls.OfType<Button>().Count(x=>x.Visible)==5&&File.ReadAllText(Store.FileAt("advanced.txt"))=="0","restore simple mode");
+                Check(menu.Controls.OfType<Button>().Count(x=>x.Visible)==6&&File.ReadAllText(Store.FileAt("advanced.txt"))=="0","restore simple mode");
                 again.Close();
             }
             Console.WriteLine(count+" passed");

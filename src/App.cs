@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.0.8")]
+[assembly:AssemblyVersion("0.2.0.9")]
 
 public partial class App:Form {
     FlowLayoutPanel nav=new FlowLayoutPanel(),body=new FlowLayoutPanel();
@@ -37,7 +37,7 @@ public partial class App:Form {
     public App(){
         using(var g=CreateGraphics())scale=g.DpiX/96f;
         AutoScaleMode=AutoScaleMode.None;Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=paper;
-        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.8";StartPosition=FormStartPosition.CenterScreen;
+        Text="CS 1.6 Friends Launcher   /   0.2.0-rc.9";StartPosition=FormStartPosition.CenterScreen;
         Chrome();InitView();
         foreach(var c in new[]{ip,map,mode})c.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(Profile.Modes);
@@ -45,7 +45,7 @@ public partial class App:Form {
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.8   •   Aktualizacje ręczne";
+        status.Text="Gotowy   /   v0.2.0-rc.9   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
@@ -53,8 +53,8 @@ public partial class App:Form {
         var savedGame=game;game=GameLibrary.Resolve(game);chosen=GameLibrary.Preferred(game,savedGame);
         if(game==null||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--vpn"||Advanced&&(a=="--full"||a=="--host"||a=="--player")))Wizard();
         else Home();
-        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.8");
-        Shown+=(s,e)=>{LayoutRows();RefreshClient();if(game==null)ScanGame(false);};
+        Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.9");
+        Shown+=(s,e)=>{LayoutRows();RefreshClient();Safe(FirstSteps);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
         timer.Tick+=(s,e)=>{Safe(TickServer);RefreshClient();};timer.Start();
         FormClosed+=(s,e)=>{timer.Stop();timer.Dispose();preview.Dispose();};
@@ -99,7 +99,7 @@ public partial class App:Form {
                         if(IsDisposed||localRun>=0&&(localRun!=generation||!host.Running))return;
                         try{reply=await Task.Run(()=>Network.Query(target));break;}
                         catch(SocketException){
-                            if(localRun<0||attempt>=7||(DateTime.UtcNow-host.Started).TotalSeconds>15)throw;
+                            if(localRun<0&&attempt>=1||localRun>=0&&(attempt>=7||(DateTime.UtcNow-host.Started).TotalSeconds>15))throw;
                             status.Text="Czekam na serwer. Gra otworzy się po uzyskaniu odpowiedzi…";
                         }
                         await Task.Delay(750);
@@ -109,7 +109,11 @@ public partial class App:Form {
                     if(!(e is SocketException||e is IOException||e is InvalidDataException))throw;
                     if(IsDisposed||localRun>=0&&(localRun!=generation||!host.Running)||MessageBox.Show(this,"Serwer nie odpowiedział na zapytanie o stan. Spróbować połączyć się bezpośrednio z gry?","Brak potwierdzenia",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 }
-                if(reply!=null)reply.Joinable();
+                if(reply!=null){
+                    reply.Joinable();
+                    if(reply.Password==1&&String.IsNullOrEmpty(key))throw new Exception("Serwer ma hasło. Wklej całe zaproszenie.");
+                    testedReply=reply;testedTarget=target;testedAt=DateTime.UtcNow;
+                }
             }
             if(IsDisposed||selected!=game||revision!=selection||localRun>=0&&(localRun!=generation||!host.Running))return;
             bool managed=GameLibrary.Managed(selected);
@@ -150,13 +154,18 @@ public partial class App:Form {
         Row(Btn("Szukaj w LAN",Discover),Btn("Uruchom samą grę",()=>Play("","")));
         Line("Najpierw ulubione, dalej historia. Wyszukiwanie używa UDP "+port.Value+". W VPN użyj adresu od hosta.");
     }
-    async void Discover(){
+    void Discover(){DiscoverOn(false);}
+    async void DiscoverOn(bool vpn){
         try{
             int p=(int)port.Value;
-            var results=await Task.Run(()=>Network.Discover(p));
+            string source=vpn?Dependencies.VpnAddress():null;
+            if(vpn&&source==null)throw new Exception("Brak adresu Radmin VPN. Dołącz do sieci lub użyj zaproszenia.");
+            var results=await Task.Run(()=>Network.Discover(p,source));
+            if(IsDisposed)return;
+            if(results.Length>0&&!Advanced)ManualJoin();
             foreach(string a in results)address.Items.Add(a);
             if(results.Length>0)address.Text=results[0];
-            status.Text="Wykryte serwery LAN: "+results.Length;
+            status.Text=results.Length==0?"Brak odpowiedzi na rozgłoszenie. Wklej zaproszenie.":"Znaleziono serwerów: "+results.Length;
         }catch(Exception e){Error(e);}
     }
     async void Probe(string a){
@@ -275,6 +284,7 @@ public partial class App:Form {
     void Diagnostics(){
         Page("Diagnostyka");
         Row(advanced);
+        Row(Btn("Test dwóch komputerów",LinkPanel),Btn("Jak zagrać?",()=>Guide(0)));
         if(!Advanced){
             Section("Stan instalacji");
             Line(GameLibrary.Valid(game)?"Gra wybrana":"Wybierz plik gry w zakładce Moja gra.");
@@ -283,7 +293,7 @@ public partial class App:Form {
             if(!host.Running){
                 Row(Btn("Napraw pliki HLDS",()=>Repair(true,false,false,true)),Btn("Pełny test systemu",SystemCheck));
             }else Line("Zatrzymaj serwer przed naprawą lub pełnym testem.");
-            Row(Btn("Ustawienia sieci",NetworkPage));
+            Row(Btn("Ustawienia sieci",NetworkPage),Btn("Napraw składniki",()=>Provision(true)));
             return;
         }
         TestButton();Row(Btn("Status sieci",NetworkPage),Btn("Stan składników",Components));

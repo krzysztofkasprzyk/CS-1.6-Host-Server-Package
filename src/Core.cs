@@ -13,7 +13,7 @@ public class Profile {
     public string Map="de_dust2", Mode="Classic";
     public static readonly string[] Modes={"Classic","Competitive 5v5","Casual","Low Gravity","Only AWP","Only Deagle","Only Pistols","Knife Only","Random Weapons","Only Headshots","One Shot One Kill","Team Deathmatch","GunGame"};
     public int ModeIndex {get{return Array.IndexOf(Modes,Mode);}}
-    public string Name="Friends";
+    public string Name="FRIENDS CLASSIC";
     public int Minutes=30,Rounds=0,Freeze=5,Money=800,Gravity=800,Speed=320,Limit=2;
     public decimal Round=2.5m,Buy=1.5m;
     public bool Friendly, Balance=true, Voice=true, Spectators=true, Audio, LAN;

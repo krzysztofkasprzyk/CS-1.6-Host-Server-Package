@@ -84,6 +84,10 @@ static class Network {
             }catch(SocketException){return false;}
         }
     }
+    public static Reply Retry(string target){
+        try{return Query(target);}
+        catch(SocketException){System.Threading.Thread.Sleep(300);return Query(target);}
+    }
     public static string Info(string target){return Query(target).ToString();}
     public static Reply Query(string target){
         using(var s=new UdpClient()){
@@ -121,8 +125,8 @@ static class Network {
             throw new InvalidDataException();
         }
     }
-    public static string[] Discover(int port){
-        using(var s=new UdpClient(0)){
+    public static string[] Discover(int port,string source=null){
+        using(var s=new UdpClient(new IPEndPoint(source==null?IPAddress.Any:IPAddress.Parse(source),0))){
             s.EnableBroadcast=true;s.Client.ReceiveTimeout=250;
             var found=new HashSet<string>();var q=Request();
             s.Send(q,q.Length,new IPEndPoint(IPAddress.Broadcast,port));

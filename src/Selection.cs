@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -43,10 +44,11 @@ public partial class App {
         if(busy||searching){status.Text="Poczekaj na zakończenie wyszukiwania.";return;}
         Busy(true);
         try{
-            var found=await Task.Run(()=>GameLibrary.Find(game));
+            var found=await Task.Run(()=>Steam.Games(Steam.Find()).FirstOrDefault(GameLibrary.Valid));
             if(found!=null){ChooseGame(found);return;}
             var output=Output();
             if(Steam.Find()==null){
+                if(await Task.Run(()=>GameLibrary.Find(game))!=null){status.Text="Gra jest już na dysku. Steam nie został zainstalowany.";return;}
                 if(MessageBox.Show(this,"Nie znaleziono gry. Czy pobrać i uruchomić instalator Steam firmy Valve?\n\nJeżeli masz już grę, wybierz Nie i wskaż jej folder.","Zainstalować Steam?",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){
                     status.Text="Pominięto Steam. Możesz wskazać folder lub korzystać z serwera.";return;
                 }
@@ -69,7 +71,12 @@ public partial class App {
             if(GameLibrary.Managed(game))Row(Btn("Sprawdź pliki w Steam",()=>Steam.Open("steam://validate/10")));
             else Line("Kopia lokalna. Gra może wymagać własnego logowania. Zgodność z serwerem zależy od wersji i licencji.");
         }
-        Row(Btn("Szukaj ponownie",()=>ScanGame(true)));
+        Row(Btn("Szukaj ponownie",()=>ScanGame(true)),Btn("Własny instalator",()=>LocalInstaller(null)));
+        if(valid){
+            Line((GameLibrary.Managed(game)?"Steam":"Lokalna")+"   •   wersja EXE "+(FileVersionInfo.GetVersionInfo(chosen).FileVersion??"nieznana"));
+            Row(Btn("Wybierz kopię Steam",OfferSteam));
+        }
+        Row(Btn("Tylko serwer",ServerOnly),Btn("Sprawdź i napraw",Diagnostics));
         if(!Advanced&&!useVpn.Checked&&!File.Exists(Store.FileAt(Pending)))return;
         Section("Składniki dodatkowe");
         Row(role,useVpn);

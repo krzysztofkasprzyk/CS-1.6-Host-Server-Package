@@ -3,11 +3,11 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !define APP "CS 1.6 Friends Launcher"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CS16Friends"
-Name "${APP} 0.2.0-rc.8"
+Name "${APP} 0.2.0-rc.9"
 OutFile "..\dist\CS16-Friends-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\CS16Friends"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
-BrandingText "Friends   /   0.2.0-rc.8"
+BrandingText "Friends   /   0.2.0-rc.9"
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
@@ -17,33 +17,47 @@ Var ProfileHost
 Var VpnCheck
 Var Flags
 Var Guard
+Var LocalSetup
+Var RepairChoice
 Function Options
  nsDialogs::Create 1018
  Pop $0
- ${NSD_CreateLabel} 0 0 100% 24u "Wybierz zakres. Po instalacji wskaż grę lub pozwól aplikacji ją znaleźć. Steam jest opcjonalny."
+ ${NSD_CreateLabel} 0 0 100% 18u "Jak chcesz przygotować grę? Po instalacji otworzy się kreator."
  Pop $0
- ${NSD_CreateRadioButton} 0 28u 100% 15u "Pełna • gracz i host (zalecana)"
+ ${NSD_CreateRadioButton} 0 20u 100% 15u "Mam grę • wyszukaj lub wskaż plik EXE"
  Pop $ProfileFull
  ${NSD_Check} $ProfileFull
- ${NSD_CreateRadioButton} 0 47u 100% 15u "Gracz • tylko gra"
+ ${NSD_CreateRadioButton} 0 38u 100% 15u "Mam własny podpisany instalator gry i sumę SHA-256"
+ Pop $LocalSetup
+ ${NSD_CreateRadioButton} 0 56u 100% 15u "Mam Counter-Strike na Steam"
  Pop $ProfilePlayer
- ${NSD_CreateRadioButton} 0 66u 100% 15u "Host • gracz i HLDS, dodatki na żądanie"
+ ${NSD_CreateRadioButton} 0 74u 100% 15u "Tylko serwer • pobierz HLDS przez SteamCMD"
  Pop $ProfileHost
- ${NSD_CreateCheckbox} 0 90u 100% 16u "Internet przez Radmin VPN • wymaga zgody na sterownik"
+ ${NSD_CreateRadioButton} 0 92u 100% 15u "Sprawdź i napraw istniejącą instalację"
+ Pop $RepairChoice
+ ${NSD_CreateCheckbox} 0 114u 100% 16u "Dodaj Radmin VPN • wymaga potwierdzenia sterownika"
  Pop $VpnCheck
- ${NSD_CreateLabel} 0 114u 100% 32u "W sieci LAN pomiń VPN. Steam wymaga zalogowania i licencji. Instalacja hosta wymaga co najmniej 2 GB wolnego miejsca."
+ ${NSD_CreateLabel} 0 134u 100% 18u "Gra nie jest dołączona. Serwer można dodać później."
  Pop $0
  nsDialogs::Show
 FunctionEnd
 Function SaveOptions
- StrCpy $Flags "--full"
+ StrCpy $Flags "--existing"
+ ${NSD_GetState} $LocalSetup $0
+ ${If} $0 == ${BST_CHECKED}
+ StrCpy $Flags '--local "$EXEDIR\Installers\cs_16_installer.exe"'
+ ${EndIf}
  ${NSD_GetState} $ProfilePlayer $0
  ${If} $0 == ${BST_CHECKED}
- StrCpy $Flags "--player"
+ StrCpy $Flags "--library"
  ${EndIf}
  ${NSD_GetState} $ProfileHost $0
  ${If} $0 == ${BST_CHECKED}
- StrCpy $Flags "--host"
+ StrCpy $Flags "--server-only"
+ ${EndIf}
+ ${NSD_GetState} $RepairChoice $0
+ ${If} $0 == ${BST_CHECKED}
+ StrCpy $Flags "--repair"
  ${EndIf}
  ${NSD_GetState} $VpnCheck $0
  ${If} $0 == ${BST_CHECKED}
@@ -109,7 +123,7 @@ Section
  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\Friends.exe"
  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.8"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.2.0-rc.9"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Friends.exe"
  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-Friends.exe$\"'

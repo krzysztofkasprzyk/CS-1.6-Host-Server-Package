@@ -19,7 +19,7 @@ public partial class App {
     void ApplyView(){
         nav.SuspendLayout();
         foreach(var b in nav.Controls.OfType<ActionButton>()){
-            b.Visible=Advanced||b.Glyph<=2||b.Glyph==9||b.Glyph==10;
+            b.Visible=Advanced||b.Glyph<=2||b.Glyph==9||b.Glyph>=10;
             if(b.Glyph==1)b.Text=Advanced?"Graj":"Dołącz";
             if(b.Glyph==2)b.Text=Advanced?"Hostuj serwer":"Mój serwer";
             if(b.Glyph==9)b.Text=Advanced?"Ustawienia":"Moja gra";
@@ -30,19 +30,12 @@ public partial class App {
     }
     void SimpleHome(){
         if(host.Running){RunningPanel();return;}
-        bool installed=GameLibrary.Valid(game);
-        if(!installed){
-            Row(Btn("Wskaż plik EXE",BrowseExe,true),Btn("Wskaż folder",BrowseGame));
-            Line("Wybierz zainstalowaną grę. Serwer możesz uruchomić też bez niej.");
-            Row(Btn("Mój serwer",Host));return;
-        }
-        Section("Jak chcesz zagrać?");
-        Row(Btn("Graj u siebie",PlayHere,true),Btn("Wklej zaproszenie i graj",PasteAndPlay));
-        Line("Graj u siebie tworzy mecz i otwiera grę. Dołączasz do znajomego? Skopiuj jego zaproszenie.");
-        Section("Twój mecz");
-        Line(Plan());
-        Row(Btn("Mój serwer",Host),Btn("Uruchom samą grę",()=>Play("","")));
-        if(!Install.Ready())Line("Przy pierwszym meczu potwierdź pobranie serwera.");
+        Summary();
+        Row(Btn("Graj ze znajomymi",Join,true),Btn("Utwórz serwer",Host));
+        Row(Btn("Sprawdź i napraw",Diagnostics),Btn("Jak zagrać?",()=>Guide(0)));
+        Section("Szybki start");
+        Row(Btn("Graj u siebie",PlayHere),Btn("Wklej zaproszenie",PastePreview));
+        Line("RC9    •    Aktualizacje ręczne    •    F1 otwiera instrukcję");
     }
     string Plan(){return mode.Text+"   •   "+map.Text+"   •   "+slots.Value+" miejsc";}
     void PlayHere(){
@@ -70,7 +63,10 @@ public partial class App {
     }
     void SimpleHost(){
         if(host.Running){RunningPanel();return;}
-        Line(Plan());
+        Section("Mapa i liczba miejsc");Row(map,slots);
+        Section("Tryb gry");Row(mode,Btn("Friends Classic",()=>{Apply(new Profile());Host();}));
+        if(mode.SelectedIndex>=4)Line("Eksperymentalny tryb wymaga dodatków. Testuj najpierw Classic.");
+
         Row(Btn("Graj u siebie",PlayHere,true),Btn(Install.Ready()?"Tylko uruchom serwer":"Pobierz i uruchom serwer",()=>Repair(true,true,false)));
         Line("Graj u siebie uruchomi serwer i grę. Po starcie skopiuj zaproszenie dla znajomych.");
         if(switches["LAN"].Checked)Line("Włączono tylko LAN. Do zmiany ustawień użyj opcji zaawansowanych.");
@@ -90,14 +86,20 @@ public partial class App {
         Remember("recent",invite[0]);Play(invite[0],invite[1]);
     }
     void SimpleJoin(){
-        Row(Btn("Wklej zaproszenie i graj",PasteAndPlay,true));
+        Row(Btn("Wklej zaproszenie",PastePreview,true),Btn("Wpisz adres",ManualJoin));
         Line("Skopiuj od znajomego całe zaproszenie, razem z hasłem.");
-        Row(Btn("Wpisz adres",ManualJoin),Btn("Uruchom samą grę",()=>Play("","")));
+        Row(Btn("Szukaj w LAN",Discover),Btn("Szukaj w Radmin VPN",()=>DiscoverOn(true)));
+        Row(Btn("Ostatnie i ulubione",ManualJoin),Btn("Uruchom samą grę",()=>Play("","")));
     }
     void ManualJoin(){
         Page("Dołącz do gry");Banner("Dołącz do gry","ADRES SERWERA",false);
-        Section("Adres IP lub IP i port");Row(address);
-        Section("Hasło");Row(joinKey);
+        string old=address.Text,key=joinKey.Text;
+        address.Items.Clear();
+        foreach(var item in (Read("stars")+"\n"+Read("recent")).Split(new char[]{'\n'}).Where(x=>x!="").Distinct())address.Items.Add(item);
+        address.Text=old;joinKey.Text=key;
+        Section("Adres IP lub IP i port");Row(address,Btn("Dodaj do ulubionych",()=>{Remember("stars",Network.Address(address.Text).ToString());status.Text="Adres dodany."; }));
+        Line("Wybierz serwer i sprawdź połączenie.",false,resultLine);
+        Section("Hasło");Row(joinKey,Btn("Sprawdź",()=>TestLink(Network.Address(address.Text).ToString())));
         Row(Btn("Połącz",()=>{var target=Network.Address(address.Text).ToString();Remember("recent",target);Play(target,joinKey.Text);},true),Btn("Wróć",Join));
     }
 }

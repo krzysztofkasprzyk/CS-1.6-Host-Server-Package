@@ -95,18 +95,22 @@ static class Dependencies {
     static extern int WinVerifyTrust(IntPtr window,ref Guid action,ref Trust data);
     public static void Verify(string id,string path){
         if(!Install.Binary(path)||Extensions.Hash(path)!=Items[id][6])throw new InvalidDataException("Niezgodny instalator "+id);
+        var publisher=Publisher(path);
+        if(publisher!=(id=="Steam"?"Valve Corp.":"Famatech Corp."))throw new InvalidDataException("Niewłaściwy wydawca.");
+    }
+    public static string Publisher(string path){
         if(!Windows)throw new PlatformNotSupportedException();
         var input=new FileTrust{Size=(uint)Marshal.SizeOf(typeof(FileTrust)),Path=path};
         var guid=new Guid("00AAC56B-CD44-11D0-8CC2-00C04FC295EE");
         var data=new Trust{Size=(uint)Marshal.SizeOf(typeof(Trust)),UI=2,Revocation=1,Choice=1,Flags=0x80,File=Marshal.AllocHGlobal((int)input.Size)};
         Marshal.StructureToPtr(input,data.File,false);
         try{
-            if(WinVerifyTrust(new IntPtr(-1),ref guid,ref data)!=0)throw new InvalidDataException("Windows nie potwierdził podpisu "+id+". Sprawdź datę i dostęp do Internetu.");
+            if(WinVerifyTrust(new IntPtr(-1),ref guid,ref data)!=0)throw new InvalidDataException("Windows nie potwierdził podpisu instalatora. Sprawdź datę i dostęp do Internetu.");
             var signed=X509Certificate.CreateFromSignedFile(path);
             try{
                 var cert=new X509Certificate2(signed);
                 try{
-                if(cert.GetNameInfo(X509NameType.SimpleName,false)!=(id=="Steam"?"Valve Corp.":"Famatech Corp."))throw new InvalidDataException("Niewłaściwy wydawca.");
+                return cert.GetNameInfo(X509NameType.SimpleName,false);
                 }finally{cert.Reset();}
             }finally{signed.Reset();}
         }finally{Marshal.DestroyStructure(data.File,typeof(FileTrust));Marshal.FreeHGlobal(data.File);}
