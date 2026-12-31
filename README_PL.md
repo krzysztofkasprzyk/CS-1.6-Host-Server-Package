@@ -1,4 +1,4 @@
-# CS 1.6 Friends Launcher • 0.2.0-rc.7
+# CS 1.6 Friends Launcher • 0.2.0-rc.8
 
 **Gra otwarta** w prawym dolnym rogu potwierdza obecność okna z wybranej instalacji. Sprawdź dołączenie na mapie. Aby zmienić kopię gry lub przyjąć zaproszenie, najpierw zamknij otwartą grę.
 

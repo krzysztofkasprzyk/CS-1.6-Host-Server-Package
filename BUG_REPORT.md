@@ -1,3 +1,7 @@
+# 0.2.0-rc.8
+
+W raporcie użytkownika z RC7 kopia izolowana zwróciła IOException bez kodu i pliku. Test serwera był pominięty. Nie ustalono przyczyny na konkretnym komputerze. Dodano testy blokady i czytelności raportu.
+
 # 0.2.0-rc.7
 
 Po zamknięciu procesu startowego RC6 mógł nie zauważyć osobnego okna klienta. RC7 sprawdza widoczne okna wybranego folderu również po starcie, niezależnie od stanu serwera.

@@ -39,3 +39,4 @@ Wykrywanie okien lokalnego klienta niezależne od inicjującego procesu i komuni
 
 ## RC8
 Raport RC7 urwał test na kopii izolowanej. Dodano sprawdzenie miejsca, ograniczenie liczby prób dla blokad pliku, pomijanie plików roboczych, raport kodu i ścieżki względem HLDS. Wycofano mylący wynik sprzątania procesu po braku startu.
+Windows Server 2025 • 121 PASS, w tym rzeczywista blokada pliku testowego i kopiowanie po jej zwolnieniu. Mono 131 PASS. Pozostaje test komputera zgłaszającego.

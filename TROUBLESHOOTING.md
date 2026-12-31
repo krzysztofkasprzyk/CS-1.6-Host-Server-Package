@@ -1,3 +1,9 @@
+# 0.2.0-rc.8
+
+## Kopia izolowana
+
+Pełny test systemu tworzy osobny folder na dysku z danymi launchera. Przy błędzie kopiowania serwer testowy jeszcze nie działał. Zamknij grę, poprzedni HLDS i SteamCMD. Ponów test przez Diagnostyka → Pełny test systemu. Przy braku miejsca zwolnij wskazaną ilość na dysku z danymi Friends16. Nie usuwaj katalogu gry. Przy ponownym błędzie przekaż treść wiersza Kopia izolowana po sprawdzeniu, czy nazwa pliku nie zawiera danych prywatnych.
+
 # 0.2.0-rc.7
 
 Brak przycisku na starcie? Wybierz Moja gra → Wskaż plik EXE. Wejdź w Mój serwer → Graj u siebie. Jeżeli serwer nie odpowiada na test UDP, launcher zapyta o próbę połączenia bezpośrednio z gry. Dostęp do dawnych ekranów przywraca Diagnostyka → Pokaż opcje zaawansowane.

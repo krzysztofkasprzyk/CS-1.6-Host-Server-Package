@@ -1,3 +1,9 @@
+# RC8
+
+[Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52963633501) • 121 PASS oraz instalacja, ponowna instalacja i usuwanie PASS. Odtworzono blokadę testowego pliku mapy przez FileShare.None. Zweryfikowano wskazanie blokady i sukces kolejnego kopiowania po zamknięciu pliku. Linux/Mono • 131 PASS. Instalator na Dysku powstał w Mono, porównano wypakowany EXE z produktem kompilacji.
+
+Testowano dane przykładowe. Oryginalny IOException bez szczegółów nie identyfikuje blokady. Nie potwierdzono ponownie uruchomienia HLDS ani sesji dwóch klientów.
+
 # RC7
 
 [Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52959516460) • 116 PASS oraz instalacja, ponowna instalacja i usuwanie PASS. Sprawdzono okno oddzielnego programu testowego o nazwie hl.exe w instalacji tymczasowej, odrzucenie innego folderu i zamknięcie okna. To nie jest klient gry. Testy poleceń startowych obu klientów nie wykonują poleceń. Sprawdzono obecność Graj u siebie oraz przełączanie i zapamiętywanie menu.

@@ -1,3 +1,7 @@
+# 0.2.0-rc.8
+
+Kopia testowa pomija logi, pliki zrzutów awarii i katalog steamapps. Przed kopiowaniem sprawdzamy wolne miejsce i ewentualny proces poprzedniej sesji. Dwie dodatkowe próby dla blokad, komunikat z kodem Windows i ścieżką względem HLDS. Usunięto pozorny sukces zamykania po nieudanej kopii.
+
 # 0.2.0-rc.7
 
 Lokalna kopia gry i ręczny wybór EXE są podstawową ścieżką. Osobny wskaźnik okna gry działa także po przekazaniu sterowania do drugiego procesu. Zachowano uruchamianie App 10 przez Steam.
