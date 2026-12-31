@@ -18,6 +18,13 @@ class Tests {
         Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllText(path,content);
     }
     [STAThread] static void Main(){
+        if(Environment.GetCommandLineArgs().Contains("--test-window")){
+            using(var window=new Form{Text="Friends test window"}){
+                var timer=new System.Windows.Forms.Timer{Interval=15000};
+                timer.Tick+=(o,e)=>window.Close();timer.Start();Application.Run(window);timer.Dispose();
+            }
+            return;
+        }
         string root=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"Łódź ą "+Guid.NewGuid())).FullName;
         Store.Root=root;
         try{
@@ -50,6 +57,10 @@ class Tests {
             Check(GameLibrary.Find(local)==local,"retain manual selection");
             var launch=GameLibrary.Command(local,"127.0.0.1:27015","",false,null);
             Check(launch.FileName==exe&&!launch.UseShellExecute&&launch.WorkingDirectory==local&&launch.Arguments.StartsWith("-game cstrike")&&launch.Arguments.Contains("+connect 127.0.0.1:27015"),"local launch without Steam");
+            File.Copy(exe,Path.Combine(root,"steam.exe"));
+            var viaSteam=GameLibrary.Command(local,"127.0.0.1:27015","",true,root);
+            Check(viaSteam.FileName==Path.Combine(root,"steam.exe")&&viaSteam.Arguments.StartsWith("-applaunch 10 ")&&viaSteam.Arguments.Contains("+connect 127.0.0.1:27015"),"Steam client launch and join command");
+            File.Delete(Path.Combine(root,"steam.exe"));
             Reject(()=>GameLibrary.Command(local,"127.0.0.1","bad;quit",false,null),"reject injected command");
             File.Move(exe,Path.Combine(local,"cstrike.exe"));
             Check(GameLibrary.Command(local,"","",false,null).Arguments=="","standalone cstrike executable");
@@ -57,6 +68,18 @@ class Tests {
             string alt=Path.Combine(local,"cstrike.exe");
             Check(GameLibrary.Command(local,"","",false,null,alt).FileName==alt,"respect explicit cstrike.exe when both exist");
             Reject(()=>GameLibrary.Command(local,"","",false,null,Path.Combine(local,"other.exe")),"reject unknown executable");
+            Check(ClientWatch.Matches(local,exe,false)&&ClientWatch.Matches(local,alt,false),"detect both game executable names");
+            Check(!ClientWatch.Matches(lib,exe,true)&&!ClientWatch.Matches(local,Path.Combine(local,"hlds.exe"),true),"reject other copy and server");
+            Check(ClientWatch.Matches(local,Path.Combine(local,"engine.exe"),true),"recognize alternate engine window");
+            if(Dependencies.Windows){
+                using(var engine=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe,"--test-window"){UseShellExecute=false,CreateNoWindow=true})){
+                    try{
+                        for(int attempt=0;attempt<50&&ClientWatch.Window(local)==null;attempt++)System.Threading.Thread.Sleep(100);
+                        Check(ClientWatch.Window(local)=="hl.exe"&&ClientWatch.Window(lib)==null,"native Windows separate game window fixture");
+                    }finally{if(!engine.HasExited){engine.Kill();engine.WaitForExit(5000);}}
+                }
+                Check(ClientWatch.Window(local)==null,"native Windows window closure");
+            }
             File.Delete(alt);
             Reject(()=>GameLibrary.Command(local,"","",false,null,alt),"do not silently switch missing client");
             Directory.Delete(local,true);

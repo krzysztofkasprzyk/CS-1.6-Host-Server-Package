@@ -18,16 +18,21 @@ public partial class App {
         return deadline?"Przez 20 sekund nie wykryto okna gry. Proces nadal działa.":null;
     }
     async Task LaunchClient(ProcessStartInfo cmd,bool managed){
-        string name=Path.GetFileName(cmd.FileName);
+        string name=Path.GetFileName(cmd.FileName),folder=game;
+        clientIndicator.Text="Otwieram grę…";
         status.Text="Uruchamiam "+name+"…";
         using(var process=await Task.Run(()=>Process.Start(cmd))){
             if(IsDisposed)return;
             if(process==null)throw new Exception("Windows nie zwrócił informacji o procesie gry.");
-            if(managed){status.Text="Przekazano uruchomienie do Steam. Sprawdź okno Steam.";return;}
+
             var clock=Stopwatch.StartNew();
             while(!IsDisposed){
                 int elapsed=(int)clock.Elapsed.TotalSeconds;
-                string result=InspectClient(process,elapsed>=20);
+                var window=await Task.Run(()=>ClientWatch.Window(folder));
+                if(IsDisposed||game!=folder)return;
+                if(window!=null){DisplayClient(window);status.Text="Wykryto okno gry.";return;}
+                if(managed&&elapsed>=20){status.Text="Sprawdź okno Steam. Nadal szukam gry.";return;}
+                string result=!managed&&elapsed>=20?InspectClient(process,true):null;
                 if(result!=null){
                     if(result==""){status.Text="Wykryto okno "+name+".";return;}
                     Store.Log(name+" • "+result);
@@ -36,7 +41,7 @@ public partial class App {
                     return;
                 }
                 status.Text="Czekam na okno "+name+"   •   "+elapsed+" / 20 s";
-                await Task.Delay(350);
+                await Task.Delay(650);
             }
         }
     }

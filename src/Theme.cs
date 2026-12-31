@@ -168,7 +168,13 @@ public partial class App {
         nav.Controls.Add(logo);
         body.Dock=DockStyle.Fill;body.Padding=new Padding(U(14),U(10),U(4),U(16));body.AutoScroll=true;
         status.Dock=DockStyle.Bottom;status.Height=U(43);status.BackColor=Color.FromArgb(12,16,21);status.ForeColor=muted;status.Font=new Font(Font.FontFamily,9);status.Padding=new Padding(U(22),0,U(12),0);status.TextAlign=ContentAlignment.MiddleLeft;status.AutoEllipsis=true;
-        Controls.Add(body);Controls.Add(nav);Controls.Add(status);
+        var footer=new Panel{Dock=DockStyle.Bottom,Height=status.Height,BackColor=status.BackColor};
+        status.Dock=DockStyle.Fill;
+        clientIndicator.Dock=DockStyle.Right;clientIndicator.Width=U(198);clientIndicator.AutoEllipsis=true;
+        clientIndicator.Font=status.Font;clientIndicator.TextAlign=ContentAlignment.MiddleCenter;
+        clientIndicator.Text="Sprawdzam grę…";clientIndicator.ForeColor=muted;
+        footer.Controls.Add(status);footer.Controls.Add(clientIndicator);
+        Controls.Add(body);Controls.Add(nav);Controls.Add(footer);
         NavGroup("ROZGRYWKA");MenuItemButton("Start",Home);MenuItemButton("Graj",Join,"Dołącz do gry");MenuItemButton("Hostuj serwer",Host,"Serwer znajomych");
         NavGroup("SERWER");MenuItemButton("Tryby gry",Settings,"Profil serwera");MenuItemButton("Mapy",Maps);MenuItemButton("Gracze",PlayersPage);MenuItemButton("Muzyka i efekty",Music);MenuItemButton("Pluginy",Plugins);
         NavGroup("APLIKACJA");MenuItemButton("Stan i naprawa",Components,"Stan składników");MenuItemButton("Ustawienia",Wizard,"Twoja gra");MenuItemButton("Diagnostyka",Diagnostics);MenuItemButton("Pomoc",HelpPage,"Pierwsza rozgrywka");

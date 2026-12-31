@@ -80,7 +80,6 @@ static class GameLibrary {
     public static string Find(string saved){
         var known=Resolve(saved);if(known!=null)return known;
         var roots=new List<string>();
-        try{roots.AddRange(Steam.Games(Steam.Find()));}catch(IOException){}catch(UnauthorizedAccessException){}
         if(Dependencies.Windows){
             roots.AddRange(RegistryFolders());
             foreach(var d in DriveInfo.GetDrives().Where(x=>x.DriveType==DriveType.Fixed&&x.IsReady))
@@ -88,6 +87,7 @@ static class GameLibrary {
                     roots.Add(Path.Combine(d.RootDirectory.FullName,sub));
             roots.Add(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
         }
+        try{roots.AddRange(Steam.Games(Steam.Find()));}catch(IOException){}catch(UnauthorizedAccessException){}
         return Search(null,roots);
     }
     public static bool Managed(string game){

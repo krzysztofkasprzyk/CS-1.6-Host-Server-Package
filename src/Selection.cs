@@ -14,7 +14,7 @@ public partial class App {
         if(File.Exists(path)&&!String.Equals(path,GameLibrary.Preferred(selected,path),StringComparison.OrdinalIgnoreCase))
             throw new Exception("Wybierz hl.exe lub cstrike.exe z folderu zainstalowanej gry.");
         selection++;trusted=null;game=selected;chosen=GameLibrary.Preferred(game,path);Store.Write(Store.FileAt("game.txt"),chosen);
-        status.Text="Zapisano lokalizację gry.";Wizard();
+        status.Text="Zapisano lokalizację gry.";RefreshClient();Wizard();
     }
     void BrowseExe(){
         using(var d=new OpenFileDialog{Title="Wybierz plik uruchamiający grę",Filter="Counter-Strike|hl.exe;cstrike.exe",InitialDirectory=game??"",RestoreDirectory=true})
@@ -62,7 +62,7 @@ public partial class App {
         bool valid=GameLibrary.Valid(game);
         Banner(valid?"Counter-Strike 1.6":"Wybierz grę",valid?"GRA ZNALEZIONA":"KONFIGURACJA",false);
         Line(valid?(GameLibrary.Managed(game)?"Steam • "+game:chosen):"Wskaż folder gry, także spoza biblioteki Steam. Możesz też przeciągnąć tutaj folder lub plik hl.exe.",false,gameStatus);
-        Row(Btn("Wskaż folder",BrowseGame,!valid),Btn("Wskaż plik EXE",BrowseExe));
+        Row(Btn("Wskaż plik EXE",BrowseExe,!valid),Btn("Wskaż folder",BrowseGame));
         if(!valid)Row(Btn("Instalacja przez Steam",OfferSteam),Btn("Pomiń i otwórz start",Done));
         else{
             Row(Btn("Przejdź do gry",Done,true),Btn("Uruchom grę",()=>Play("","")));

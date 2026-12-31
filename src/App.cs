@@ -54,9 +54,9 @@ public partial class App:Form {
         if(game==null||File.Exists(Store.FileAt(Pending))||Environment.GetCommandLineArgs().Any(a=>a=="--vpn"||Advanced&&(a=="--full"||a=="--host"||a=="--player")))Wizard();
         else Home();
         Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.7");
-        Shown+=(s,e)=>{LayoutRows();if(game==null)ScanGame(false);};
+        Shown+=(s,e)=>{LayoutRows();RefreshClient();if(game==null)ScanGame(false);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
-        timer.Tick+=(s,e)=>Safe(TickServer);timer.Start();
+        timer.Tick+=(s,e)=>{Safe(TickServer);RefreshClient();};timer.Start();
         FormClosed+=(s,e)=>{timer.Stop();timer.Dispose();preview.Dispose();};
         FormClosing+=(s,e)=>{
             if(busy){e.Cancel=true;status.Text="Poczekaj na zakończenie instalacji.";return;}
@@ -113,13 +113,19 @@ public partial class App:Form {
             }
             if(IsDisposed||selected!=game||revision!=selection||localRun>=0&&(localRun!=generation||!host.Running))return;
             bool managed=GameLibrary.Managed(selected);
+            if(await Task.Run(()=>ClientWatch.Window(selected))!=null){
+                if(IsDisposed)return;
+                MessageBox.Show(this,"Gra jest już otwarta. Przełącz się do niej przez Alt+Tab. Aby wejść z zaproszenia przez launcher, najpierw zamknij grę.","Counter-Strike 1.6");
+                return;
+            }
+            if(IsDisposed||revision!=selection||localRun>=0&&(localRun!=generation||!host.Running))return;
             var cmd=GameLibrary.Command(selected,target,key,managed,Steam.Find(),chosen);
             if(!managed&&trusted!=cmd.FileName){
                 if(MessageBox.Show(this,"Czy ufasz temu plikowi i chcesz uruchomić grę?\n\n"+cmd.FileName+"\n\nGra może wymagać logowania. Nie uruchamiaj plików z nieznanego źródła.","Lokalna instalacja",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 trusted=cmd.FileName;
             }
             await LaunchClient(cmd,managed);
-        }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;}
+        }catch(Exception e){if(!IsDisposed)Error(e);}finally{connecting=false;RefreshClient();}
     }
     void Remember(string file,string target){
         var items=new[]{target}.Concat(Read(file).Split(new char[]{'\n'})).Where(x=>x!="").Distinct().Take(25);
