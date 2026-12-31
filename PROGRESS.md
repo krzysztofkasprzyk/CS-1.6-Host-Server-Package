@@ -35,3 +35,4 @@ Windows Server 2025 • 100 PASS oraz cykl instalacji PASS.
 
 ## RC7
 Widok uproszczony, pięć pozycji, zapamiętywanie przełącznika w Diagnostyce. Graj u siebie uruchamia serwer i inicjuje połączenie. Wymaga próby na docelowym komputerze.
+Wykrywanie okien lokalnego klienta niezależne od inicjującego procesu i komunikatów HLDS. 116 PASS Windows Server, 128 PASS Mono. Sprawdzić na właściwej grze i oddzielnie zweryfikować połączenie z HLDS.

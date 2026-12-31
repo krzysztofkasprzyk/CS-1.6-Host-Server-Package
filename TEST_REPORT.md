@@ -1,3 +1,9 @@
+# RC7
+
+[Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52959516460) • 116 PASS oraz instalacja, ponowna instalacja i usuwanie PASS. Sprawdzono okno oddzielnego programu testowego o nazwie hl.exe w instalacji tymczasowej, odrzucenie innego folderu i zamknięcie okna. To nie jest klient gry. Testy poleceń startowych obu klientów nie wykonują poleceń. Sprawdzono obecność Graj u siebie oraz przełączanie i zapamiętywanie menu.
+
+Linux/Mono • 128 PASS z cache. EXE na Dysku powstał w Mono z referencjami Microsoft. Po wypakowaniu porównano Friends.exe z wynikiem budowania. Brak nowej próby rzeczywistego HLDS, połączenia dwóch klientów i weryfikacji minimalizacji konsoli na komputerze gracza.
+
 # RC6
 
 [Windows Server 2025](https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/actions/runs/52779419039) • 100 PASS, instalacja, ponowna instalacja i usuwanie PASS.

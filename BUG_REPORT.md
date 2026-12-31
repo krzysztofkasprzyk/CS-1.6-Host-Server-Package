@@ -1,3 +1,9 @@
+# 0.2.0-rc.7
+
+Po zamknięciu procesu startowego RC6 mógł nie zauważyć osobnego okna klienta. RC7 sprawdza widoczne okna wybranego folderu również po starcie, niezależnie od stanu serwera.
+
+RC6 pokazywał Graj u siebie dopiero na ekranie uruchomionego serwera. RC7 pokazuje akcję na starcie po wybraniu gry, w panelu serwera i Diagnostyce. Wciąż wymagany test wejścia klienta do meczu na docelowym komputerze.
+
 # 0.2.0-rc.6
 
 P0. Na Windows po uruchomieniu klienta pojawiło się Unable to initialize Steam w HLDS oraz okno asercji filesystem_stdio.dll. RC5 kontrolował wyłącznie port gry. Nie potwierdzono, czy przyczyną był konflikt portu pomocniczego, poprzedni proces czy stan plików serwera. Wymagany test na komputerze zgłaszającego.

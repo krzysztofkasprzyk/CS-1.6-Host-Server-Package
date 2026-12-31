@@ -19,3 +19,9 @@ Windows 10/11 x64 z systemowym .NET Framework 4.5+ (zalecany 4.8). Steam, sterow
 ## RC2
 
 Kreator pobierania kierujemy do Windows 10/11 AMD64, build od 10240. Wymagania bieżącego Steam mogą być wyższe. x86 systemu i ARM64 nie są kwalifikowane. 32-bitowe HLDS i biblioteki uruchamiają się przez warstwę zgodności Windows x64, co wymaga testu. Dostępność profilu klienta nie gwarantuje ważnej sesji ani licencji. Łączenie wymaga odpowiedzi UDP. Nie potwierdzono członkostwa w grupie VPN na podstawie samego IP.
+
+## RC7 • lokalna gra i Steam
+
+Launcher pamięta wybór pliku. Zwykła lokalna kopia startuje bezpośrednio, zarejestrowana biblioteka Steam przez App 10. Aby zmienić kopię, zamknij grę i wybierz **Moja gra → Wskaż plik EXE**. Współpraca obu klientów na jednym HLDS wymaga zgodności protokołu, zasobów i autoryzacji przez serwer. Nie testowano mieszanego meczu.
+
+Wskaźnik rozpoznaje widoczne okna hl.exe, cstrike.exe oraz klasy Valve001 i SDL_app z wybranego folderu. Nie potwierdza wejścia do meczu. Inny folder procesu gry lub wyższy poziom uprawnień mogą utrudnić rozpoznanie.

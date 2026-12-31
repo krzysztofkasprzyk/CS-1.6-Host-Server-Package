@@ -1,3 +1,7 @@
+# 0.2.0-rc.7
+
+Brak przycisku na starcie? Wybierz Moja gra → Wskaż plik EXE. Wejdź w Mój serwer → Graj u siebie. Jeżeli serwer nie odpowiada na test UDP, launcher zapyta o próbę połączenia bezpośrednio z gry. Dostęp do dawnych ekranów przywraca Diagnostyka → Pokaż opcje zaawansowane.
+
 # 0.2.0-rc.6
 
 ## HLDS • Unable to initialize Steam
