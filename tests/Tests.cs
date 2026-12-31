@@ -219,6 +219,31 @@ class Tests {
             Store.TestServer=Path.Combine(root,"testserver");
             Check(Task.Run(()=>Store.Server).Result==original&&Store.Server!=original,"test path isolation");
             Store.TestServer=null;
+            string origin8=Store.FileAt("source8"),copy8=Store.FileAt("copy8");
+            string resource=Path.Combine("cstrike","maps","test.bsp");
+            Fixture(Path.Combine(origin8,resource),"map");
+            Fixture(Path.Combine(origin8,"logs","locked.log"));
+            Fixture(Path.Combine(origin8,"crash.mdmp"));
+            Fixture(Path.Combine(origin8,"steamapps","manifest"));
+            Fixture(Path.Combine(origin8,"cstrike","friends.cfg"),"private");
+            SystemTest.Copy(origin8,copy8);
+            Check(File.ReadAllText(Path.Combine(copy8,resource))=="map"&&Directory.GetFiles(copy8,"*",SearchOption.AllDirectories).Length==1,"isolate game assets without logs, dumps, metadata or private profile");
+            bool explained=false;
+            try{SystemTest.Copy(origin8,copy8);}catch(SystemTest.CopyFailure e){explained=e.Message.Contains(resource)&&e.Message.Contains("0x")&&!e.Message.Contains(root);}
+            Check(explained,"copy failure identifies relative file and code without profile path");
+            SystemTest.Cleanup(copy8);
+            Check(SystemTest.Explain(112).Contains("miejsca")&&SystemTest.Explain(32).Contains("zajęty"),"distinguish disk full from file lock");
+            if(Dependencies.Windows){
+                using(File.Open(Path.Combine(origin8,resource),FileMode.Open,FileAccess.Read,FileShare.None)){
+                    bool locked=false;
+                    try{SystemTest.Copy(origin8,copy8);}catch(SystemTest.CopyFailure e){locked=e.Message.Contains("zajęty")&&e.Message.Contains(resource);}
+                    Check(locked,"Windows exclusive file lock reported");
+                }
+                SystemTest.Cleanup(copy8);
+                SystemTest.Copy(origin8,copy8);
+                Check(File.Exists(Path.Combine(copy8,resource)),"Windows retry after file unlock");
+                SystemTest.Cleanup(copy8);
+            }
             string report=SystemTest.Run(x=>{});
             string json=File.ReadAllText(Path.ChangeExtension(report,"json"));
             Check(File.Exists(report)&&json.Contains("BLOCKED")&&json.Contains("FAIL"),"HTML JSON missing server");

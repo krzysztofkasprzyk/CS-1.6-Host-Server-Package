@@ -18,14 +18,63 @@ static class SystemTest {
             catch(UnauthorizedAccessException){if(i>=5)throw;Thread.Sleep(400*(1+i));}
         }
     }
-    static void Copy(string from,string to){
-        Directory.CreateDirectory(to);
-        foreach(var f in new DirectoryInfo(from).EnumerateFileSystemInfos()){
-            if((f.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Nie kopiujemy dowiązań.");
-            if(f.Name.Equals("qconsole.log",StringComparison.OrdinalIgnoreCase)||f.Name.Equals("logs",StringComparison.OrdinalIgnoreCase)||f.Name.StartsWith("friends",StringComparison.OrdinalIgnoreCase)&&f.Name!="friends.amxx"&&f.Name!="friends.sha256"&&f.Name!="friends")continue;
-            string dest=Path.Combine(to,f.Name);
-            if(f is DirectoryInfo)Copy(f.FullName,dest);
-            else{File.Copy(f.FullName,dest);File.SetAttributes(dest,FileAttributes.Normal);}
+    internal class CopyFailure:IOException {
+        public CopyFailure(string note):base(note){}
+    }
+    internal static string Explain(int code){
+        switch(code){
+            case 32:case 33:return "Plik zajęty. Zamknij grę, poprzedni HLDS i SteamCMD.";
+            case 39:case 112:return "Brak wolnego miejsca na dysku.";
+            case 5:return "Brak dostępu. Sprawdź uprawnienia do folderu.";
+            case 2:case 3:return "Plik lub folder zniknął. Poczekaj na zakończenie aktualizacji.";
+            case 206:return "Za długa ścieżka w kopii testowej.";
+            default:return "Błąd odczytu lub zapisu kopii.";
+        }
+    }
+    static void CopyStep(string relative,Action action,bool retry=false){
+        for(int i=0;;i++){
+            try{action();return;}
+            catch(Exception e){
+                if(e is CopyFailure||!(e is IOException||e is UnauthorizedAccessException))throw;
+                int code=e.HResult&65535;
+                if(retry&&i<2&&(code==32||code==33)){Thread.Sleep(400*(i+1));continue;}
+                throw new CopyFailure(Explain(code)+" • "+relative+" • 0x"+e.HResult.ToString("X8"));
+            }
+        }
+    }
+    static void Collect(string from,string relative,List<string> files,ref long size){
+        var dir=new DirectoryInfo(Path.Combine(from,relative));
+        if((dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new CopyFailure("Pominięto test. Dowiązanie katalogu w HLDS • "+relative);
+        foreach(var f in dir.GetFileSystemInfos()){
+            string name=f.Name.ToLowerInvariant();
+            if(name=="logs"||name=="steamapps"||name.EndsWith(".log")||name.EndsWith(".dmp")||name.EndsWith(".mdmp")||
+               name.StartsWith("friends")&&name!="friends.amxx"&&name!="friends.sha256"&&name!="friends")continue;
+            string child=Path.Combine(relative,f.Name);
+            if((f.Attributes&FileAttributes.ReparsePoint)!=0)throw new CopyFailure("Pominięto test. Dowiązanie w HLDS • "+child);
+            long bytes=0;
+            CopyStep(child,()=>{
+                if(f is DirectoryInfo)Collect(from,child,files,ref bytes);
+                else{bytes=((FileInfo)f).Length;files.Add(child);}
+            });
+            size+=bytes;
+        }
+    }
+    internal static void Copy(string from,string to){
+        var files=new List<string>();long bytes=0;
+        CopyStep("HLDS",()=>{
+            Collect(from,"",files,ref bytes);
+            long free=new DriveInfo(Path.GetPathRoot(to)).AvailableFreeSpace;
+            long needed=bytes+64L*1024*1024;
+            if(needed>free)throw new CopyFailure("Brak miejsca na kopię. Potrzeba "+((needed+1048575)/1048576)+" MB, wolne "+free/1048576+" MB.");
+            Directory.CreateDirectory(to);
+        });
+        foreach(string relative in files){
+            string dest=Path.Combine(to,relative);
+            CopyStep(relative,()=>{
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                File.Copy(Path.Combine(from,relative),dest,false);
+            },true);
+            CopyStep(relative,()=>File.SetAttributes(dest,FileAttributes.Normal));
         }
     }
     public static bool Matches(Network.Reply r,Profile p){
@@ -71,8 +120,8 @@ static class SystemTest {
         Func<string,Action,bool> check=(name,action)=>{
             progress(name);
             var row=new Result{Name=name,Status="PASS",Note=""};rows.Add(row);
-            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e is TimeoutException?e.Message:e.GetType().Name;
-                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")Console.WriteLine("Check failed: "+e.Message);
+            try{action();return true;}catch(Exception e){row.Status="FAIL";row.Note=e is TimeoutException||e is CopyFailure?e.Message:e.GetType().Name;
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")Console.WriteLine("Check failed: "+row.Note);
                 return false;}
         };
         Action<string,string> skip=(name,reason)=>rows.Add(new Result{Name=name,Status="BLOCKED",Note=reason});
@@ -94,11 +143,14 @@ static class SystemTest {
         else rows.Add(new Result{Name="Metamod / AMXX",Status="OPCJONALNE",Note="Classic działa bez dodatków."});
         check("Profil startowy",()=>{var path=Store.FileAt("profile.json");if(File.Exists(path))Profile.Read(path);else new Profile().Check();});
         if(ready&&platform){
-            string folder=Store.FileAt("Test-"+Guid.NewGuid().ToString("N"));
+            string folder=Store.FileAt("T-"+Guid.NewGuid().ToString("N").Substring(0,16));
             var server=new Server();
             try{
                 string origin=Store.Server;
-                bool copy=check("Kopia izolowana",()=>Copy(origin,folder));
+                bool copy=check("Kopia izolowana",()=>{
+                    if(Server.SameServerRunning())throw new CopyFailure("Zamknij poprzedni HLDS z folderu launchera i ponów test.");
+                    Copy(origin,folder);
+                });
                 Store.TestServer=folder;
                 if(copy){
                     var p=new Profile{LAN=true,Name="Friends-"+Guid.NewGuid().ToString("N").Substring(0,8)};
@@ -134,7 +186,7 @@ static class SystemTest {
                     });
                 }else skip("Serwer","Nie udało się wykonać kopii.");
             }finally{
-                check("Zamknięcie testowego HLDS",server.Stop);
+                if(server.Started!=default(DateTime))check("Sprzątanie procesów testowych",server.Stop);
                 Store.TestServer=null;
                 if(!server.Running&&Directory.Exists(folder))check("Usunięcie kopii testowej",()=>Cleanup(folder));
             }
