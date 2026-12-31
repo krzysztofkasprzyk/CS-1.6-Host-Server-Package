@@ -101,8 +101,8 @@ public partial class App:Form {
                         catch(SocketException){
                             if(localRun<0||attempt>=7||(DateTime.UtcNow-host.Started).TotalSeconds>15)throw;
                             status.Text="Czekam na serwer. Gra otworzy się po uzyskaniu odpowiedzi…";
-                            await Task.Delay(750);
                         }
+                        await Task.Delay(750);
                     }
                 }
                 catch(Exception e){
