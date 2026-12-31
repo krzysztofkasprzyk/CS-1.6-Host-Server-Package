@@ -45,3 +45,4 @@ Windows Server 2025 • 121 PASS, w tym rzeczywista blokada pliku testowego i ko
 Rozszerzono instalator, dodano przewodnik offline, wybór trybu i mapy, kontrolę autentyczności lokalnego instalatora oraz test zaproszenia. Próba HLDS 52966185053 • kopia i pliki OK, brak A2S. Instalator gry pozostaje poza dystrybucją.
 
 RC9 • Windows 127 PASS, Mono 136 PASS. ZIP z instalatorem i przewodnikiem. Natywna kopia HLDS PASS, A2S_INFO FAIL. Priorytetem jest sprawdzenie odpowiedzi na karcie hosta i sesji drugiego klienta. Szczegóły w TEST_REPORT.md.
+Tag v0.2.0-rc.9 • Windows CI 52967627792 PASS. Szkic wydania GitHub. Potwierdzono sumy trzech plików dystrybucyjnych na Dysku. Porównaj z docs/SHA256SUMS-rc9.txt.
