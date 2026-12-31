@@ -48,7 +48,7 @@ static class Network {
     }
     public class Reply{
         public int Players,Capacity,Protocol,Password=-1;
-        public string Name,Map;
+        public string Name,Map,Endpoint;
         public long Ping;
         public override string ToString(){return Map+"   •   "+Players+" / "+Capacity+" graczy   •   "+Ping+" ms";}
         public void Joinable(){
@@ -98,7 +98,7 @@ static class Network {
             for(int i=0;i<2;i++){
                 s.Send(q,q.Length);var b=s.Receive(ref peer);
                 if(b.Length==9&&b[4]==65&&BitConverter.ToInt32(b,0)==-1){q=Request().Concat(b.Skip(5)).ToArray();continue;}
-                var result=Parse(b);result.Ping=watch.ElapsedMilliseconds;return result;
+                var result=Parse(b);result.Endpoint=target;result.Ping=watch.ElapsedMilliseconds;return result;
             }
             throw new InvalidDataException();
         }

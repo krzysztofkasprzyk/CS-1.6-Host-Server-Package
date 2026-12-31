@@ -51,6 +51,7 @@ public partial class App {
     }
     void RunningPanel(){
         Row(Btn("Graj u siebie",PlayLocal,true),Btn("Kopiuj zaproszenie",CopyInvite));
+        Line(host.Active.Name+"   •   "+host.Active.Mode);
         Line("",false,signal);Line(responding?live.Text:"Sprawdzam połączenie…",false,live);DashboardStatus();
         Section("Adres dla znajomych");
         RefreshAddresses();Row(ip);
@@ -69,7 +70,7 @@ public partial class App {
 
         Row(Btn("Graj u siebie",PlayHere,true),Btn(Install.Ready()?"Tylko uruchom serwer":"Pobierz i uruchom serwer",()=>Repair(true,true,false)));
         Line("Graj u siebie uruchomi serwer i grę. Po starcie skopiuj zaproszenie dla znajomych.");
-        if(switches["LAN"].Checked)Line("Włączono tylko LAN. Do zmiany ustawień użyj opcji zaawansowanych.");
+        Row(switches["LAN"]);Line("Przy grze przez Radmin VPN pozostaw wyłączone.");
         Row(Btn("Napraw pliki HLDS",()=>Repair(true,false,false,true)),Btn("Diagnostyka",Diagnostics));
     }
     internal static string[] ParseInvite(string input){

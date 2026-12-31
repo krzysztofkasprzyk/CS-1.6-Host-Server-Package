@@ -45,7 +45,7 @@ public partial class App:Form {
         password.UseSystemPasswordChar=true;password.Text=Store.Password();joinKey.UseSystemPasswordChar=true;
         restart.Text="Wznów po awarii (1×)";
         InitManager();InitSetup();RefreshMaps();Apply(new Profile());
-        status.Text="Gotowy   /   v0.2.0-rc.9   •   Aktualizacje ręczne";
+        status.Text="Launcher   /   v0.2.0-rc.9   •   Aktualizacje ręczne";
         if(File.Exists(profile)){
             try{Apply(Profile.LoadOrRecover(profile));}catch(Exception){status.Text="Uszkodzony profil. Wczytano domyślne wartości. Sprawdź kopię .bak.";}
         }
@@ -56,7 +56,7 @@ public partial class App:Form {
         Store.Write(Store.FileAt("version.txt"),"0.2.0-rc.9");
         Shown+=(s,e)=>{LayoutRows();RefreshClient();Safe(FirstSteps);};
         var timer=new System.Windows.Forms.Timer{Interval=4000};
-        timer.Tick+=(s,e)=>{Safe(TickServer);RefreshClient();};timer.Start();
+        timer.Tick+=(s,e)=>{Safe(TickServer);Safe(UpdateSummary);RefreshClient();};timer.Start();
         FormClosed+=(s,e)=>{timer.Stop();timer.Dispose();preview.Dispose();};
         FormClosing+=(s,e)=>{
             if(busy){e.Cancel=true;status.Text="Poczekaj na zakończenie instalacji.";return;}
@@ -92,12 +92,14 @@ public partial class App:Form {
             if(!GameLibrary.Valid(game)){Wizard();status.Text="Wskaż lokalizację gry.";return;}
             string selected=game;int revision=selection;
             if(target!=""){
+                if(Network.Address(target).Address.GetAddressBytes()[0]==26&&Dependencies.HasVpn()&&Dependencies.VpnAddress()==null)throw new IOException("Radmin VPN nie ma adresu. Uruchom VPN i dołącz do sieci.");
                 status.Text="Sprawdzam połączenie z serwerem…";
+                string alternate=localRun>=0?LocalAddress(host.Active.Port):null;
                 Network.Reply reply=null;
                 try{
                     for(int attempt=0;;attempt++){
                         if(IsDisposed||localRun>=0&&(localRun!=generation||!host.Running))return;
-                        try{reply=await Task.Run(()=>Network.Query(target));break;}
+                        try{reply=await Task.Run(()=>QueryHost(target,alternate));target=reply.Endpoint;break;}
                         catch(SocketException){
                             if(localRun<0&&attempt>=1||localRun>=0&&(attempt>=7||(DateTime.UtcNow-host.Started).TotalSeconds>15))throw;
                             status.Text="Czekam na serwer. Gra otworzy się po uzyskaniu odpowiedzi…";
@@ -107,12 +109,14 @@ public partial class App:Form {
                 }
                 catch(Exception e){
                     if(!(e is SocketException||e is IOException||e is InvalidDataException))throw;
+                    lastFailed=true;
+                    if(!Advanced)throw new IOException("Nie potwierdzono serwera. Sprawdź adres i użyj Diagnostyka → Test dwóch komputerów. Próba ręczna jest dostępna w opcjach zaawansowanych.");
                     if(IsDisposed||localRun>=0&&(localRun!=generation||!host.Running)||MessageBox.Show(this,"Serwer nie odpowiedział na zapytanie o stan. Spróbować połączyć się bezpośrednio z gry?","Brak potwierdzenia",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 }
                 if(reply!=null){
                     reply.Joinable();
                     if(reply.Password==1&&String.IsNullOrEmpty(key))throw new Exception("Serwer ma hasło. Wklej całe zaproszenie.");
-                    testedReply=reply;testedTarget=target;testedAt=DateTime.UtcNow;
+                    lastFailed=false;testedReply=reply;testedTarget=target;testedAt=DateTime.UtcNow;
                 }
             }
             if(IsDisposed||selected!=game||revision!=selection||localRun>=0&&(localRun!=generation||!host.Running))return;
@@ -265,18 +269,18 @@ public partial class App:Form {
             }
             if(probing)return;
             probing=true;
-            int run=generation;string target="127.0.0.1:"+host.Active.Port;
+            int run=generation;string target="127.0.0.1:"+host.Active.Port,alternate=LocalAddress(host.Active.Port);
             try{
-                var reply=await Task.Run(()=>Network.Query(target));
+                var reply=await Task.Run(()=>QueryHost(target,alternate));target=reply.Endpoint;
                 if(run!=generation||IsDisposed||!host.Running)return;
-                responding=reply.Protocol==48;
+                responding=reply.Protocol==48&&reply.Password==1&&reply.Name==host.Active.Name;
                 live.Text=reply.ToString();try{metrics=host.Metrics();}catch(InvalidOperationException){metrics="";}catch(System.ComponentModel.Win32Exception){metrics="";}DashboardStatus();
                 if(!busy&&!connecting)status.Text="HLDS   /   "+reply;
                 string result="Brak graczy";
                 if(reply.Players>0)try{result=await Task.Run(()=>Network.Players(target));}catch(Exception){result="Lista graczy niedostępna";}
                 if(run==generation&&host.Running){roster=result;DashboardStatus();}
             }catch(Exception){
-                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="Brak odpowiedzi na test. Możesz spróbować dołączyć.";if(!busy&&!connecting)status.Text=live.Text;}
+                if(run==generation){responding=false;roster="";DashboardStatus();live.Text="Brak potwierdzenia. Wybierz Diagnostyka → Test dwóch komputerów.";if(!busy&&!connecting)status.Text=live.Text;}
             }
             finally{probing=false;}
         }catch(Exception e){Error(e);}

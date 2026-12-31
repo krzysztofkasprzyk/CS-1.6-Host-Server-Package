@@ -1,0 +1,4 @@
+Friends AMXX plugin • GPL-3.0-or-later
+Pełny kod źródłowy i skrypty budowania są dostępne bez opłat.
+https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/tree/v0.2.0-rc.9
+https://github.com/krzysztofkasprzyk/CS-1.6-Host-Server-Package/archive/refs/tags/v0.2.0-rc.9.zip

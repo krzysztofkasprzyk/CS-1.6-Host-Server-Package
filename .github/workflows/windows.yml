@@ -48,6 +48,16 @@ jobs:
           name: hlds-report
           path: dist/system-test.*
       - run: python scripts/package.py
+      - run: python scripts/verify_package.py
+      - name: Install from relocated archive
+        run: |
+          $dest = "$env:RUNNER_TEMP\Nowy folder"
+          Expand-Archive -LiteralPath (Get-Item dist\CS16-Friends-Full*.zip).FullName -DestinationPath $dest
+          $dir = "$dest\Próba"
+          $p = Start-Process "$dest\CS16-Friends\START.exe" -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -or (Get-FileHash "$dir\Friends.exe").Hash -ne (Get-FileHash "$dest\CS16-Friends\Launcher\Friends.exe").Hash) { throw "Relocation failed" }
+          Start-Process "$dir\Uninstall-Friends.exe" -ArgumentList "/S _?=$dir" -Wait
+          if (Test-Path "$dir\Friends.exe") { throw "Removal failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: friends

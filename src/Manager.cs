@@ -33,7 +33,7 @@ public partial class App {
         events.SelectedIndex=0;
         mode.SelectionChangeCommitted+=(s,e)=>Safe(()=>{
             var p=new Profile{Name=serverName.Text,Map=map.Text,Port=(int)port.Value,Slots=(int)slots.Value,LAN=switches["LAN"].Checked,Audio=audio.Checked};
-            p.Defaults(mode.Text);Apply(p);if(!Advanced&&mode.Parent==body&&map.Parent==body&&serverName.Parent!=body)Host();else Settings();
+            p.Defaults(mode.Text);Apply(p);if(!Advanced&&mode.Parent==body&&map.Parent==body&&port.Parent!=body)Host();else Settings();
         });
         address.TextChanged+=(s,e)=>joinKey.Clear();
         AllowDrop=true;

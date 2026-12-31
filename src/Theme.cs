@@ -111,7 +111,7 @@ public partial class App {
     void Page(string title){
         var old=body.Controls.Cast<Control>().ToArray();
         body.Controls.Clear();
-        foreach(var c in old)if(c is Button||c is PictureBox||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats&&c!=summary&&c!=resultLine)c.Dispose();
+        foreach(var c in old)if(c is Button||c is PictureBox||c is Label&&c!=gameStatus&&c!=live&&c!=signal&&c!=players&&c!=stats&&c!=serverDetail&&c!=summary&&c!=resultLine)c.Dispose();
         body.AutoScrollPosition=Point.Empty;
         foreach(var b in nav.Controls.OfType<ActionButton>()){b.Selected=(string)b.Tag==title;b.Invalidate();}
         if(!String.IsNullOrEmpty(title)&&title!="Start"&&title!="Twoja gra"&&title!="Dołącz do gry"&&title!="Serwer znajomych")Line(title,true);

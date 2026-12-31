@@ -90,7 +90,7 @@ public partial class App {
             else status.Text="Sprawdzenie plików zakończone. Wybierz serwer lub wklej zaproszenie.";
         }catch(Exception e){Error(e);}finally{Busy(false);}
     }
-    void Reboot(){status.Text="Zrestartuj Windows. Po otwarciu launchera kliknij Wznów instalację.";}
+    void Reboot(){status.Text="Zrestartuj Windows. Po otwarciu launchera wybierz Zastosuj wybór.";}
     async void VpnInstall(){
         if(busy)return;
         if(Dependencies.HasVpn()){VpnOpen();return;}
@@ -135,7 +135,7 @@ public partial class App {
         string ipVpn=Dependencies.VpnAddress();
         Line("Radmin VPN   /   "+(Dependencies.HasVpn()?"wykryty":"brak")+"    •    Usługa   /   "+(Dependencies.VpnRunning()?"działa":"niepotwierdzona"));
         Line("Adres VPN   /   "+(ipVpn??"brak")+"\nSieć znajomych   /   sprawdź nazwę w Radmin VPN");
-        Line("Wklej zaproszenie na ekranie Graj. Test UDP mierzy dostępność z tego komputera. Lokalny test hosta nie potwierdza dostępu znajomych.");
+        Line("Wklej zaproszenie w zakładce Dołącz. Test UDP mierzy dostępność z tego komputera. Lokalny test hosta nie potwierdza dostępu znajomych.");
         Row(Btn("Zainstaluj VPN",VpnInstall),Btn("Uruchom VPN",VpnOpen));
         Row(Btn("Utwórz sieć",()=>VpnGuide(true)),Btn("Dołącz do sieci",()=>VpnGuide(false)));
         Row(Btn("Napraw połączenie",VpnRepair),Btn("Testuj połączenie",()=>{if(address.Text=="")Join();else Probe(address.Text);},true));

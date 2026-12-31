@@ -13,30 +13,38 @@ dist = Path("dist")
 base = dist / "package"
 if base.exists():
     shutil.rmtree(base)
-for name in ["Profiles", "Custom-Sounds", "Licenses", "CS16-Friends-Portable"]:
-    (base / name).mkdir(parents=True)
-for name in ["LICENSE", "THIRD_PARTY_LICENSES.md"]:
-    shutil.copy(name, base / "Licenses")
-for name in ["COPYING", "friends.sma"]:
-    shutil.copy(Path("plugins") / name, base / "Licenses")
 for name in [
-    "COMPATIBILITY.md",
-    "TROUBLESHOOTING.md",
-    "TEST_REPORT.md",
-    "dependencies.tsv",
-    "DEPENDENCIES.md",
+    "Profiles",
+    "Music",
+    "Licenses",
+    "Launcher",
+    "Maps",
+    "Documentation",
+    "Server",
+    "Installers/Dependencies",
 ]:
-    shutil.copy(name, base)
-shutil.copy("docs/TEST-WINDOWS.txt", base)
-shutil.copy(dist / "CS16-Friends-Setup.exe", base)
-shutil.copy(dist / "Friends.exe", base / "CS16-Friends-Portable")
+    (base / name).mkdir(parents=True)
+for name in ["LICENSE", "THIRD_PARTY_LICENSES.md", "plugins/COPYING"]:
+    shutil.copy(name, base / "Licenses")
+shutil.copy("installer/source.txt", base / "Licenses/Friends-Source.txt")
+shutil.copy(dist / "CS16-Friends-Setup.exe", base / "START.exe")
+shutil.copy(dist / "Friends.exe", base / "Launcher")
 for mode in ["Classic", "Competitive 5v5", "Casual"]:
     data = {"Version": 1, "Map": "de_dust2", "Mode": mode, "Port": 27015, "Slots": 10}
-    (base / "Profiles" / (mode + ".json")).write_text(json.dumps(data), "utf8")
-(base / "Custom-Sounds/README.txt").write_text(
-    "Miejsce na własne nagrania. Przeciągnij WAV PCM 16 bit do zakładki Muzyka i efekty.",
-    "utf8",
-)
+    if mode == "Competitive 5v5":
+        data.update(Freeze=10, Round=1.75, Friendly=True, Rounds=30, Minutes=0)
+    if mode == "Casual":
+        data.update(Freeze=2, Round=3, Money=16000, Minutes=25)
+    title = "FRIENDS CLASSIC" if mode == "Classic" else mode
+    (base / "Profiles" / (title + ".json")).write_text(json.dumps(data), "utf8")
+for d, note in {
+    "Music": "Przeciągnij własny WAV PCM 16 bit do zakładki Muzyka i efekty.",
+    "Maps": "Własne BSP lub ZIP zaimportuj w Mapach. Samo umieszczenie ich tutaj nie wystarczy.",
+    "Server": "Launcher pobierze HLDS przez SteamCMD do profilu użytkownika przy pierwszym hostowaniu.",
+    "Installers": "Gra nie jest dołączona. Opcjonalny zaufany instalator umieść jako cs_16_installer.exe. Sprawdź podpis i niezależną sumę wydawcy.",
+    "Installers/Dependencies": "Potrzebne składniki pobiera launcher. Nie wstawiaj tutaj plików DLL.",
+}.items():
+    (base / d / "Czytaj.txt").write_text(note, "utf8")
 font = Path("/usr/share/fonts/truetype/dejavu")
 if font.exists():
     shutil.copy(
@@ -54,11 +62,11 @@ guides = {
         [
             (
                 "Rozpakuj cały ZIP",
-                "Wybierz Wyodrębnij wszystkie. Uruchom CS16-Friends-Setup.exe w nowym folderze instalacji albo Friends.exe z folderu Portable. Obie wersje używają tych samych ustawień w profilu Windows.",
+                "Wybierz Wyodrębnij wszystkie. Uruchom START.exe. Po instalacji zostaw zaznaczone otwarcie programu. Klawisz F1 otwiera przewodnik offline.",
             ),
             (
                 "Przygotuj grę",
-                "Wybierz Pełna lub Gracz. Wskaż folder zainstalowanej gry lub przeciągnij hl.exe. Instalacja Steam wymaga osobnego potwierdzenia.",
+                "Wybierz Mam grę i wskaż hl.exe lub cstrike.exe. Gry nie ma w ZIP. Instalacja Steam wymaga osobnego potwierdzenia.",
             ),
             (
                 "Wybierzcie jednego hosta",
@@ -83,7 +91,7 @@ guides = {
             ),
             (
                 "Wklej zaproszenie",
-                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Start → Wklej zaproszenie i graj. Alternatywnie użyj Dołącz → Wpisz adres.",
+                "Skopiuj od hosta cały tekst adres:port|hasło. Wybierz Start → Graj ze znajomymi → Wklej zaproszenie → Połącz. Alternatywnie użyj Dołącz → Wpisz adres.",
             ),
             (
                 "Wejdź do meczu",
@@ -100,7 +108,7 @@ guides = {
             ),
             (
                 "Pobierz serwer",
-                "Wybierz Start → Graj u siebie. Potwierdź pobranie HLDS przy pierwszym meczu. Dodatkowe ustawienia włączysz w Diagnostyce, zaznaczając Pokaż opcje zaawansowane.",
+                "Wybierz Utwórz serwer, Friends Classic i Graj u siebie. Potwierdź pobranie HLDS przy pierwszym meczu. Dodatkowe ustawienia włączysz w Diagnostyce, zaznaczając Pokaż opcje zaawansowane.",
             ),
             (
                 "Zaproś znajomych",
@@ -135,7 +143,13 @@ guides = {
     ),
 }
 for i, (filename, (title, sections)) in enumerate(guides.items(), 1):
-    pdf = Canvas(str(base / (filename + ".pdf")), pagesize=(595, 842))
+    pdf = Canvas(
+        str(
+            (base if filename == "START-TUTAJ" else base / "Documentation")
+            / (filename + ".pdf")
+        ),
+        pagesize=(595, 842),
+    )
     pdf.setTitle(title)
     pdf.setFillColorRGB(0.09, 0.12, 0.12)
     pdf.rect(0, 694, 595, 148, fill=1, stroke=0)
@@ -160,7 +174,7 @@ for i, (filename, (title, sections)) in enumerate(guides.items(), 1):
     assert y > 45
     pdf.setFont("title", 10)
     pdf.drawString(
-        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.8     •     WYDANIE TESTOWE"
+        44, 35, "CS 1.6 FRIENDS LAUNCHER     /     0.2.0-rc.9     •     WYDANIE TESTOWE"
     )
     pdf.save()
 
@@ -174,10 +188,10 @@ sums = base / "SHA256SUMS.txt"
 sums.write_text(
     "".join(f"{digest(p)}  {p.relative_to(base).as_posix()}\n" for p in files), "utf8"
 )
-archive = dist / "CS16-Friends-v0.2.0-rc.8.zip"
+archive = dist / "CS16-Friends-Full-v0.2.0-rc.9.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
     for p in files + [sums]:
-        out.write(p, p.relative_to(base))
+        out.write(p, "CS16-Friends/" + p.relative_to(base).as_posix())
 with zipfile.ZipFile(archive) as check:
     assert check.testzip() is None
 archive.with_suffix(".zip.sha256").write_text(f"{digest(archive)}  {archive.name}\n")

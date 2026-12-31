@@ -32,8 +32,8 @@ public partial class App {
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(key+".png")){
             if(stream==null)return;
             using(var src=Image.FromStream(stream)){
-                var pic=new PictureBox{Image=new Bitmap(src),SizeMode=PictureBoxSizeMode.Zoom,Cursor=Cursors.Hand};
-                pic.Disposed+=(s,e)=>pic.Image.Dispose();
+                var bitmap=new Bitmap(src); var pic=new PictureBox{Image=bitmap,SizeMode=PictureBoxSizeMode.Zoom,Cursor=Cursors.Hand};
+                pic.Disposed+=(s,e)=>bitmap.Dispose();
                 pic.Click+=(s,e)=>{using(var previewWindow=new Form{Text=Topics[index],BackColor=ink,Width=Width,Height=Height,StartPosition=FormStartPosition.CenterParent}){
                     previewWindow.Controls.Add(new PictureBox{Dock=DockStyle.Fill,Image=pic.Image,SizeMode=PictureBoxSizeMode.Zoom});
                     previewWindow.ShowDialog(this);
